@@ -1,0 +1,1337 @@
+<!-- ==================== KHUNG 1: KHỞI TẠO TÀI LIỆU HTML ==================== -->
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PHCN 30G Max Pro - Quản Lý, Điều Phối & Sổ Khám Bệnh</title>
+
+<!-- ==================== KHUNG 2: HỆ THỐNG CSS & LOGO GÓC DƯỚI ==================== -->
+<style>
+:root{--bg:#f1f5f9;--card:rgba(255,255,255,.96);--panel:rgba(248,250,252,.96);--txt:#1e293b;--sub:#64748b;--bd:#cbd5e1;--acc:#0d9488}
+body.dark{--bg:#0b1120;--card:rgba(17,24,39,.95);--panel:rgba(30,41,59,.95);--txt:#f1f5f9;--sub:#94a3b8;--bd:#334155;--acc:#2dd4bf}
+*{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif}
+body{margin:0;background:var(--bg);color:var(--txt);background-size:cover;background-position:center;background-attachment:fixed;min-height:100vh;display:flex;flex-direction:column;overflow-x:hidden}
+.topbar{background:#0f766e;color:#fff;padding:8px 12px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;position:sticky;top:0;z-index:100}
+.btn{border:none;padding:5px 9px;border-radius:6px;cursor:pointer;font-weight:600;font-size:12px;color:#fff;transition:.15s}.btn:hover{opacity:.85}
+.b-red{background:#be123c}.b-org{background:#ea580c}.b-teal{background:#0d9488}.b-green{background:#16a34a}.b-blue{background:#2563eb}.b-gray{background:#475569}.b-yel{background:#eab308;color:#000}.b-pur{background:#7e22ce}
+.tabs{background:#0d9488;padding:6px 12px;display:flex;gap:6px;overflow-x:auto}
+.tab{background:rgba(255,255,255,.15);color:#fff;border:none;padding:6px 12px;border-radius:6px;cursor:pointer;font-weight:600;font-size:13px;white-space:nowrap}
+.tab.active{background:var(--card);color:var(--acc)}
+.wrap{padding:12px;max-width:1460px;width:100%;margin:0 auto;transform-origin:top left;transition:transform .15s}
+.panel{display:none}.panel.active{display:block}
+.box{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:12px;margin-bottom:12px}
+.grid2{display:grid;grid-template-columns:360px 1fr;gap:12px}
+.week-grid{display:grid;grid-template-columns:repeat(5,minmax(185px,1fr));gap:10px;overflow-x:auto}
+body.portrait .week-grid,body.portrait .grid2,body.portrait .split-2{grid-template-columns:1fr!important}
+@media(max-width:900px){.grid2,.split-2{grid-template-columns:1fr}}
+input,select,textarea{width:100%;padding:6px 8px;border:1px solid var(--bd);background:var(--panel);color:var(--txt);border-radius:6px;font-size:12px;margin-top:3px}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{padding:7px;border:1px solid var(--bd);vertical-align:top;text-align:left}
+th{background:var(--panel);color:var(--acc)}
+.chip{display:inline-block;padding:3px 8px;background:var(--panel);border:1px solid var(--bd);border-radius:12px;font-size:11px;margin:3px 3px 0 0;cursor:pointer}
+.slot{background:var(--panel);border-left:3px solid var(--acc);padding:7px;border-radius:6px;margin-bottom:6px;line-height:1.4}
+.wk-card{background:#0f3d3e;color:#e2e8f0;border-left:3px solid #2dd4bf;padding:7px;border-radius:6px;margin-bottom:7px;font-size:11px;line-height:1.35}
+.seen{opacity:.62;border-left-color:#16a34a!important}.seen b{text-decoration:line-through}
+.chk-row{display:flex;align-items:center;gap:5px;margin-top:5px;padding-top:4px;border-top:1px dashed var(--bd)}
+.chk-row input[type=checkbox]{width:auto;margin:0}
+.note-in{flex:1;min-width:70px;padding:2px 6px;font-size:11px;border-radius:4px;margin:0}
+.zoom-box{display:inline-flex;align-items:center;background:rgba(0,0,0,.25);border-radius:6px;padding:2px}
+.overlay{position:fixed;inset:0;background:#0f172a;color:#fff;z-index:999;display:none;flex-direction:column;padding:14px;overflow:auto}
+footer{margin-top:auto;display:flex;justify-content:center;align-items:center;gap:12px;padding:8px 14px;font-size:12px;color:var(--sub);border-top:1px solid var(--bd);background:var(--card)}
+.bsh-logo-badge{display:inline-flex;align-items:center;gap:6px;background:#fff;color:#0f172a;border:1.5px solid #0d9488;padding:3px 10px 3px 4px;border-radius:24px;box-shadow:0 2px 6px rgba(0,0,0,.2);cursor:pointer;transition:.2s}
+.bsh-logo-badge:hover{transform:scale(1.05)}
+.bsh-logo-badge svg,.bsh-logo-badge img{width:30px;height:30px;border-radius:50%;object-fit:contain;background:#fff}
+body.hc-print,body.hc-print *{background:#fff!important;color:#000!important;border-color:#000!important;box-shadow:none!important;text-shadow:none!important}
+body.hc-print .wk-card,body.hc-print .slot,body.hc-print .box{border:1.5px solid #000!important}
+@media print{.no-print{display:none!important}body{background:#fff!important;color:#000!important}.wrap{transform:none!important;width:100%!important}.note-in{border:none!important}}
+</style>
+</head>
+<body class="dark">
+
+<!-- ==================== KHUNG 3: THANH CÔNG CỤ TOPBAR ==================== -->
+<div class="topbar no-print">
+  <div><b>PHÒNG KHÁM PHCN 30G MAX PRO</b><br><small id="cloud-status">Sẵn sàng</small></div>
+  <div style="display:flex;flex-wrap:wrap;gap:4px;align-items:center">
+    <input type="date" id="filter-date" style="width:auto;margin:0;padding:4px 6px" onchange="syncDate(this.value)">
+    <div class="zoom-box">
+      <button class="btn b-gray" onclick="zoomApp(-0.1)">🔍-</button>
+      <span id="z-lbl" style="padding:0 5px;font-size:11px;font-weight:700">100%</span>
+      <button class="btn b-gray" onclick="zoomApp(0.1)">🔍+</button>
+      <button class="btn b-teal" onclick="fitScreen()">📐 Vừa MH</button>
+    </div>
+    <button class="btn b-blue" id="btn-rot" onclick="togglePortrait()">🔄 Xoay dọc</button>
+    <button class="btn b-org" onclick="openTV()">📺 TV</button>
+    <button class="btn b-teal" id="btn-cloud" onclick="toggleCloud()">Cloud: Bật</button>
+    <button class="btn b-green" onclick="cloudSync('push')">☁️ Đẩy</button>
+    <button class="btn b-blue" onclick="cloudSync('pull')">⬇️ Tải</button>
+    <button class="btn b-blue" onclick="exportSync()">Xuất Sync</button>
+    <button class="btn b-org" onclick="document.getElementById('imp-file').click()">Nhập Sync</button>
+    <button class="btn b-gray" onclick="refreshApp()">🔄</button>
+    <button class="btn b-yel" onclick="switchTab(5)">🔔 Tái Khám (<span id="badge-revisit">0</span>)</button>
+    <button class="btn b-teal" onclick="window.print()">🖨️ In</button>
+    <button class="btn b-pur" onclick="printHighContrast()">🌓 In Tương Phản Cao</button>
+    <button class="btn b-green" onclick="exportDailyExcel()">📥 Excel</button>
+    <button class="btn b-teal" onclick="document.getElementById('bg-file').click()">🖼️ Nền</button>
+    <button class="btn b-gray" onclick="toggleDark()">🌗</button>
+    <button class="btn b-red" onclick="lockApp()">🔒 PIN</button>
+    <button class="btn b-yel" onclick="changePin()">🔑</button>
+    <input type="file" id="imp-file" hidden accept=".enc,.json" onchange="importSync(event)">
+    <input type="file" id="bg-file" hidden accept="image/*" onchange="setBgImage(event)">
+    <input type="file" id="logo-file" hidden accept="image/*" onchange="setCustomLogo(event)">
+  </div>
+</div>
+
+<!-- ==================== KHUNG 4: THANH ĐIỀU HƯỚNG 7 TAB & BANNER ==================== -->
+<div class="tabs no-print">
+  <button class="tab active" onclick="switchTab(0,this)">1. Điều Phối KTV/Máy</button>
+  <button class="tab" onclick="switchTab(1,this)">2. Lịch Ngày & Tuần</button>
+  <button class="tab" onclick="switchTab(2,this)">3. Hồ Sơ, Sổ Khám & X-Quang</button>
+  <button class="tab" onclick="switchTab(3,this)">4. Đếm Giờ (20-5-20)</button>
+  <button class="tab" onclick="switchTab(4,this)">5. Thiết Kế BT & Danh Mục</button>
+  <button class="tab" onclick="switchTab(5,this)">6. 🔔 Nhắc Tái Khám</button>
+  <button class="tab" onclick="switchTab(6,this)">7. 📊 Thống Kê & ICD</button>
+</div>
+<div class="wrap" id="wrap">
+  <div id="top-conflict-banner" class="box no-print" style="display:none;border-left:5px solid #ef4444;background:#7f1d1d;color:#fecaca;font-weight:600"></div>
+  <div id="remind-banner" class="box no-print" style="display:none;border-left:5px solid #ef4444;background:rgba(239,68,68,.15)"></div>
+<!-- ==================== KHUNG 5: TAB 1 - ĐIỀU PHỐI KTV & MÁY ==================== -->
+  <div class="panel active" id="tab-0">
+    <div id="ktv-cards" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-bottom:10px"></div>
+    <div class="split-2 no-print" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px">
+      <div class="box" style="margin:0"><b style="color:var(--acc);font-size:12px">TỶ LỆ % LƯỢT LÀM CỦA KTV (NGÀY)</b><div id="chart-ktv" style="margin-top:8px"></div></div>
+      <div class="box" style="margin:0"><b style="color:var(--acc);font-size:12px">SỐ LƯỢT SỬ DỤNG MÁY THỦ THUẬT (NGÀY)</b><div id="chart-may" style="margin-top:8px;max-height:170px;overflow:auto"></div></div>
+    </div>
+    <div class="grid2">
+      <div class="box no-print">
+        <input type="hidden" id="edit-id">
+        <div id="conflict-box" style="display:none;background:#7f1d1d;color:#fecaca;border:1px solid #ef4444;padding:8px;border-radius:6px;font-size:12px;margin-bottom:8px"></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <small>Ca điều trị (<span id="ca-cnt">5</span>/10)</small>
+              <button type="button" class="btn b-teal" style="padding:1px 6px;font-size:11px" onclick="addNewCa()" title="Thêm ca mới (tối đa 10 ca)">+ Ca</button>
+            </div>
+            <select id="dp-ca"></select>
+          </div>
+          <div><small>Giờ bắt đầu *</small><input type="time" id="dp-gio" value="08:00" onchange="checkConflict()"></div>
+        </div>
+        <div style="margin-top:6px">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:4px">
+            <small>Tên bệnh nhân *</small>
+            <div style="display:flex;gap:4px">
+              <button type="button" class="btn b-pur" style="padding:2px 6px;font-size:11px" onclick="quickHistorySearch(document.getElementById('dp-ten').value)">🔍 Lịch sử</button>
+              <button type="button" class="btn b-blue" style="padding:2px 6px;font-size:11px" onclick="autoFillFromRecord()">⚡ Điền HS</button>
+            </div>
+          </div>
+          <input id="dp-ten" list="dl-patients" placeholder="Chọn hoặc nhập tên..." oninput="autoFillFromRecord()">
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 2fr;gap:8px;margin-top:6px">
+          <div><small>Năm sinh</small><input id="dp-ns" placeholder="1985"></div>
+          <div><small>Chẩn đoán / ICD</small><input id="dp-icd" placeholder="M54.3"></div>
+        </div>
+        <div style="margin-top:6px"><small>KTV phụ trách trọn ca</small><select id="dp-ktv" onchange="autoNextTime();checkConflict()"></select></div>
+        <div style="margin-top:8px;border-top:1px solid var(--bd);padding-top:6px">
+          <small style="color:var(--acc);font-weight:700">THỦ THUẬT 1 (20p) + NGHỈ (5p)</small>
+          <input id="dp-tt1" placeholder="Tên thủ thuật 1" oninput="checkConflict()">
+          <select id="dp-may1" onchange="checkConflict()"></select>
+        </div>
+        <div style="margin-top:8px;border-top:1px solid var(--bd);padding-top:6px">
+          <small style="color:var(--acc);font-weight:700">THỦ THUẬT 2 (20p) + NGHỈ (1p)</small>
+          <input id="dp-tt2" placeholder="Tên thủ thuật 2 (Tùy chọn)" oninput="checkConflict()">
+          <select id="dp-may2" onchange="checkConflict()"></select>
+        </div>
+        <div style="display:flex;gap:6px;margin-top:10px">
+          <button class="btn b-teal" style="flex:1;padding:8px" onclick="saveDispatch()">💾 Lưu Điều Phối</button>
+          <button class="btn b-gray" onclick="resetForm()">Hủy</button>
+        </div>
+      </div>
+      <div class="box">
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;align-items:center" class="no-print">
+          <select id="flt-ktv" style="width:auto;margin:0" onchange="renderAll()"><option value="">-- Tất cả KTV --</option></select>
+          <select id="srt-dp" style="width:auto;margin:0" onchange="renderAll()"><option value="time">Xếp: Giờ tập</option><option value="abc">Xếp: Tên (A → Z)</option></select>
+          <input id="dp-q" placeholder="Tìm BN, máy..." style="flex:1;min-width:120px;margin:0" oninput="renderAll()">
+          <button class="btn b-gray" onclick="clearSeen('dp')">Bỏ tick</button>
+        </div>
+        <div style="overflow-x:auto" id="matrix-table"></div>
+      </div>
+    </div>
+  </div>
+<!-- ==================== KHUNG 6: TAB 2 - LỊCH NGÀY & TUẦN ==================== -->
+  <div class="panel" id="tab-1">
+    <div class="box">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px" class="no-print">
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button class="btn b-gray" id="btn-view-day" onclick="setSchedView('day')">Lịch Ngày</button>
+          <button class="btn b-teal" id="btn-view-week" onclick="setSchedView('week')">Lịch Tuần</button>
+          <select id="srt-sc" style="width:auto;margin:0" onchange="renderSchedule()"><option value="code">Thứ tự: Mã BN</option><option value="abc">Thứ tự: Tên (A → Z)</option></select>
+        </div>
+        <div style="display:flex;gap:6px">
+          <button class="btn b-pur" onclick="quickHistorySearch('')">🔍 Tra cứu lịch sử</button>
+          <button class="btn b-teal" onclick="openNewPatient()">+ Tạo BN mới</button>
+          <button class="btn b-gray" onclick="window.print()">🖨️ In DS</button>
+        </div>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px" class="no-print">
+        <input id="sched-search" placeholder="Tìm mã BN001, tên, chẩn đoán..." style="flex:1;min-width:200px;margin:0" oninput="renderSchedule()">
+        <input type="date" id="sched-date" style="width:auto;margin:0" onchange="syncDate(this.value)">
+        <button class="btn b-teal" onclick="syncDate(toLocalISO(new Date()))">Hôm nay</button>
+        <button class="btn b-gray" onclick="document.getElementById('sched-search').value='';renderSchedule()">Tất cả BN</button>
+      </div>
+      <div style="background:#0f172a;color:#fff;padding:8px 12px;border-radius:8px;display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <b id="week-range-title">Tuần làm việc: ...</b>
+        <div style="display:flex;gap:6px" class="no-print">
+          <button class="btn b-gray" onclick="shiftWeek(-7)">◄ Trước</button>
+          <button class="btn b-teal" onclick="syncDate(toLocalISO(new Date()))">Tuần này</button>
+          <button class="btn b-gray" onclick="shiftWeek(7)">Sau ►</button>
+        </div>
+      </div>
+      <div id="schedule-container"></div>
+    </div>
+  </div>
+<!-- ==================== KHUNG 7: TAB 3 - HỒ SƠ BỆNH ÁN & X-QUANG ==================== -->
+  <div class="panel" id="tab-2">
+    <div class="grid2">
+      <div class="box no-print">
+        <input type="hidden" id="hs-edit-id">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;flex-wrap:wrap">
+          <b style="color:var(--acc)" id="hs-form-title">Hồ sơ Bệnh án & Chỉ định</b>
+          <div style="display:flex;gap:4px">
+            <button class="btn b-green" onclick="resetRecordForm()">+ Tạo BN mới</button>
+            <button class="btn b-yel" onclick="switchTab(4)">Danh mục</button>
+          </div>
+        </div>
+        <div id="dup-name-box" style="display:none;background:rgba(234,179,8,.15);border:1px solid #eab308;padding:7px;border-radius:6px;font-size:11px;margin-top:6px"></div>
+        <div style="display:grid;grid-template-columns:1fr 2fr 1fr;gap:6px;margin-top:8px">
+          <div><small>Mã BN (Không trùng)</small><input id="hs-pcode" placeholder="BN001" readonly style="font-weight:700;color:#2dd4bf"></div>
+          <div><small>Họ và Tên *</small><input id="hs-ten" placeholder="Nguyễn Văn A" oninput="checkDuplicateName()"></div>
+          <div><small>Tuổi / NS</small><input id="hs-tuoi" placeholder="1975"></div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px">
+          <div><small>Giới tính</small><select id="hs-gt"><option>Nam</option><option>Nữ</option></select></div>
+          <div><small>Số điện thoại</small><input id="hs-sdt" placeholder="090..."></div>
+        </div>
+        <div style="margin-top:6px"><small>Chẩn đoán y khoa / ICD *</small><input id="hs-cd" placeholder="VD: M54.3 - ĐAU LƯNG, TVĐĐ"></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px">
+          <div><small>Ngày bắt đầu đợt *</small><input type="date" id="hs-start" onchange="calcRevisitPreview()"></div>
+          <div><small>Số ngày tập *</small><input type="number" id="hs-days" value="14" min="1" onchange="calcRevisitPreview()"></div>
+        </div>
+        <div style="margin-top:6px"><small>Chỉ định thủ thuật PHCN:</small><input id="hs-tt"><div id="tags-tt"></div></div>
+        <div style="margin-top:6px"><small>Chỉ định bài tập PHCN:</small><input id="hs-bt"><div id="tags-bt"></div></div>
+        <div style="margin-top:6px"><small>Note ghim dặn dò nhanh:</small><textarea id="hs-note" rows="2"></textarea><div id="tags-note"></div></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px">
+          <div><small>Ngày tái khám</small><input type="date" id="hs-revisit"></div>
+          <div><small>Ảnh X-Quang</small><input type="file" id="hs-img" accept="image/*" onchange="readXray(event)"></div>
+        </div>
+        <div id="hs-xray-preview" style="margin-top:6px"></div>
+        <div style="display:flex;gap:6px;margin-top:10px">
+          <button class="btn b-teal" style="flex:1;padding:9px" onclick="saveRecord()">💾 Lưu Hồ Sơ</button>
+          <button class="btn b-gray" style="padding:9px 14px" onclick="resetRecordForm()">+ BN Mới</button>
+        </div>
+      </div>
+      <div class="box">
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px" class="no-print">
+          <input id="search-hs" placeholder="🔍 Tìm mã BN001, tên, SĐT, bệnh..." style="flex:1;min-width:160px;margin:0" oninput="renderRecords()">
+          <button class="btn b-pur" onclick="quickHistorySearch(document.getElementById('search-hs').value)">🔍 Tra cứu lịch sử</button>
+          <button class="btn b-green" onclick="resetRecordForm()">+ Tạo mới</button>
+          <select id="srt-hs" style="width:auto;margin:0" onchange="renderRecords()"><option value="new">Mới nhất</option><option value="code">Mã BN (BN001...)</option><option value="abc">Tên (A → Z)</option></select>
+        </div>
+        <div id="list-records" style="max-height:680px;overflow:auto"></div>
+      </div>
+    </div>
+  </div>
+<!-- ==================== KHUNG 8: TAB 4 - ĐẾM GIỜ CA TẬP ==================== -->
+  <div class="panel" id="tab-3">
+    <div class="box" style="overflow-x:auto">
+      <h4 style="margin:0 0 10px;color:var(--acc)">⏱️ Đếm Giờ Ca Tập (20p TT1 → 5p Nghỉ → 20p TT2 → Kết thúc → 1p Dọn máy)</h4>
+      <table><thead><tr><th>Bệnh nhân</th><th>KTV</th><th>Thủ thuật & Máy</th><th>Giai đoạn & Đếm ngược</th><th class="no-print">Điều khiển</th></tr></thead><tbody id="tb-timers"></tbody></table>
+    </div>
+  </div>
+<!-- ==================== KHUNG 9: TAB 5 - THIẾT KẾ BT & DANH MỤC ==================== -->
+  <div class="panel" id="tab-4">
+    <div class="grid2">
+      <div class="box">
+        <input type="hidden" id="bt-edit-idx" value="-1">
+        <b style="color:var(--acc)" id="bt-form-title">🏋️ Thiết Kế Bài Tập Tại Nhà (Kỹ thuật & Ảnh)</b>
+        <div style="margin-top:8px"><small>Tên bài tập *</small><input id="bt-name"></div>
+        <div style="margin-top:8px"><small>Kỹ thuật tập *</small><textarea id="bt-tech" rows="3"></textarea></div>
+        <div style="margin-top:8px"><small>Ảnh minh họa:</small><input type="file" id="bt-img-inp" accept="image/*" onchange="readBtImg(event)"><div id="bt-img-prev" style="margin-top:6px"></div></div>
+        <div style="display:flex;gap:6px;margin-top:10px"><button class="btn b-blue" style="flex:1;padding:8px" onclick="saveBtDesign()">💾 Lưu Bài Tập</button><button class="btn b-gray" onclick="resetBtForm()">Hủy</button></div>
+      </div>
+      <div class="box"><b style="color:var(--acc)">📚 Thư Viện Bài Tập Tại Nhà</b><div id="list-bt-designs" style="margin-top:10px;max-height:360px;overflow:auto"></div></div>
+    </div>
+    <div class="box">
+      <b style="color:var(--acc)">⚙️ Quản Lý Danh Mục: Thủ Thuật, Note, KTV & Máy</b>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-top:10px">
+        <div><b>1. Thủ thuật</b><div style="display:flex;gap:4px;margin:6px 0"><input id="in-tt"><button class="btn b-teal" onclick="addCfg('tts','in-tt')">+</button></div><div id="cfg-tts"></div></div>
+        <div><b>2. Note dặn dò</b><div style="display:flex;gap:4px;margin:6px 0"><input id="in-nt"><button class="btn b-org" onclick="addCfg('notes','in-nt')">+</button></div><div id="cfg-notes"></div></div>
+        <div><b>3. KTV</b><div style="display:flex;gap:4px;margin:6px 0"><input id="in-ktv"><button class="btn b-green" onclick="addCfg('ktvs','in-ktv')">+</button></div><div id="cfg-ktvs"></div></div>
+        <div><b>4. Máy</b><div style="display:flex;gap:4px;margin:6px 0"><input id="in-may"><button class="btn b-gray" onclick="addCfg('mays','in-may')">+</button></div><div id="cfg-mays"></div></div>
+      </div>
+    </div>
+  </div>
+<!-- ==================== KHUNG 10: TAB 6 - NHẮC TÁI KHÁM ==================== -->
+  <div class="panel" id="tab-5">
+    <div class="box no-print">
+      <h4 style="margin:0 0 10px;color:var(--acc)">📅 Đặt Lịch Tái Khám Độc Lập</h4>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px">
+        <input id="rv-ten" list="dl-patients" placeholder="Tên bệnh nhân *"><input id="rv-sdt" placeholder="SĐT"><input type="date" id="rv-ngay"><input id="rv-note" placeholder="Nội dung hẹn...">
+        <button class="btn b-teal" onclick="addCustomRevisit()">+ Thêm Lịch</button>
+      </div>
+    </div>
+    <div class="box" style="overflow-x:auto">
+      <h4 style="margin:0 0 10px;color:var(--acc)">🔔 Danh Sách Nhắc Tái Khám (Sắp Đến & Trễ Ngày)</h4>
+      <table><thead><tr><th class="no-print">Xem & Ghi chú</th><th>Bệnh Nhân</th><th>SĐT</th><th>Nguồn</th><th>Ngày Tái Khám</th><th>Trạng Thái</th><th class="no-print">Thao Tác</th></tr></thead><tbody id="tb-revisit-all"></tbody></table>
+    </div>
+  </div>
+<!-- ==================== KHUNG 11: TAB 7 - THỐNG KÊ & MẶT BỆNH ICD ==================== -->
+  <div class="panel" id="tab-6">
+    <div class="box">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px" class="no-print">
+        <div style="display:flex;gap:6px;align-items:center">
+          <button class="btn b-teal" id="st-wk" onclick="setStatMode('week')">Theo Tuần</button>
+          <button class="btn b-gray" id="st-mo" onclick="setStatMode('month')">Theo Tháng</button>
+          <input type="date" id="st-date" style="width:auto;margin:0" onchange="renderStats()">
+        </div>
+        <button class="btn b-teal" onclick="window.print()">🖨️ In Thống Kê</button>
+      </div>
+      <h4 id="st-title" style="margin:0 0 12px;color:var(--acc)">📊 BÁO CÁO THỐNG KÊ THỦ THUẬT</h4>
+      <div class="split-2" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px">
+        <div style="overflow-x:auto">
+          <b style="font-size:13px;color:var(--acc)">1. Thống kê theo Kỹ Thuật Viên (KTV)</b>
+          <table style="margin-top:6px"><thead><tr><th>KTV</th><th>Số Ca BN</th><th>Tổng Thủ Thuật</th><th>Tỷ Lệ</th></tr></thead><tbody id="tb-st-ktv"></tbody></table>
+        </div>
+        <div style="overflow-x:auto">
+          <b style="font-size:13px;color:var(--acc)">2. Thống kê lượt sử dụng Máy Thủ Thuật</b>
+          <table style="margin-top:6px"><thead><tr><th>Tên Máy</th><th>Số Lượt Dùng</th><th>Tỷ Lệ</th></tr></thead><tbody id="tb-st-may"></tbody></table>
+        </div>
+      </div>
+      <div style="overflow-x:auto">
+        <b style="font-size:13px;color:var(--acc)">3. Thống kê Mặt Bệnh / Mã ICD</b>
+        <table style="margin-top:6px"><thead><tr><th>Chẩn Đoán / Mã ICD</th><th>Số Lượt Điều Trị</th><th>Tỷ Lệ</th></tr></thead><tbody id="tb-st-icd"></tbody></table>
+      </div>
+    </div>
+  </div>
+</div>
+<datalist id="dl-patients"></datalist>
+<!-- ==================== KHUNG 12: FOOTER & LOGO BSH KẾ BÊN Ở GÓC DƯỚI ==================== -->
+<footer>
+  <span>Lưu hành nội bộ. Bản quyền thuộc <b>BSHien</b></span>
+  <div class="bsh-logo-badge" onclick="document.getElementById('logo-file').click()" title="Logo BSH (Bấm để đổi ảnh logo riêng)">
+    <div id="bsh-logo-slot" style="display:flex;align-items:center">
+      <svg viewBox="0 0 100 100" xmlns="http://w3.org">
+        <circle cx="50" cy="50" r="46" fill="#fff" stroke="#0f172a" stroke-width="2.5" stroke-dasharray="4 2"/>
+        <circle cx="50" cy="50" r="39" fill="none" stroke="#0f172a" stroke-width="1.5"/>
+        <circle cx="50" cy="50" r="33" fill="none" stroke="#0f172a" stroke-width="2" stroke-dasharray="3 2"/>
+        <circle cx="50" cy="50" r="27" fill="#0f172a"/>
+        <path d="M50 23 A27 27 0 0 1 50 77 A13.5 13.5 0 0 1 50 50 A13.5 13.5 0 0 0 50 23 Z" fill="#fff"/>
+        <circle cx="44" cy="36" r="5" fill="none" stroke="#fff" stroke-width="1.8"/>
+        <circle cx="54" cy="63" r="5" fill="none" stroke="#0f172a" stroke-width="1.8"/>
+        <text x="50" y="55" text-anchor="middle" font-family="Georgia,serif" font-weight="bold" font-style="italic" font-size="22" fill="#0d9488" stroke="#fff" stroke-width="0.6">BSH</text>
+      </svg>
+    </div>
+    <span style="font-size:11px;font-weight:800;letter-spacing:.5px;color:#0f766e">BSH PHCN</span>
+  </div>
+</footer>
+<!-- ==================== KHUNG 13: MÀN HÌNH CHIẾU TV PHÒNG PHCN ==================== -->
+<div class="overlay" id="tv-screen">
+  <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;border-bottom:1px solid #334155;padding-bottom:10px;gap:8px">
+    <h3 style="margin:0;color:#2dd4bf">📺 BẢNG CHIẾU TV PHÒNG PHCN</h3>
+    <div style="display:flex;gap:8px">
+      <button class="btn b-teal" onclick="setTVMode('timer')">⏱️ Đếm Giờ Ca</button>
+      <button class="btn b-blue" onclick="setTVMode('week')">📅 Lịch Tuần (T2-T6)</button>
+      <button class="btn b-gray" onclick="zoomTV(-0.1)">🔍-</button>
+      <button class="btn b-gray" onclick="zoomTV(0.1)">🔍+</button>
+      <button class="btn b-red" onclick="closeTV()">✖ Đóng</button>
+    </div>
+  </div>
+  <div id="tv-content" style="margin-top:12px;transform-origin:top center"></div>
+</div>
+<!-- ==================== KHUNG 14: MÀN HÌNH KHÓA BẢO MẬT PIN ==================== -->
+<div class="overlay" id="pin-screen" style="justify-content:center;align-items:center">
+  <div style="background:#1e293b;padding:24px;border-radius:12px;text-align:center;width:300px">
+    <h3>🔒 KHÓA BẢO MẬT PIN</h3>
+    <input type="password" id="pin-inp" maxlength="4" placeholder="Nhập PIN (1234)" style="text-align:center;font-size:18px;letter-spacing:6px;margin-bottom:12px">
+    <button class="btn b-teal" style="width:100%;padding:10px" onclick="unlockApp()">Mở khóa</button>
+  </div>
+</div>
+<!-- ==================== KHUNG 15: CỬA SỔ PHÓNG TO ẢNH X-QUANG ==================== -->
+<div class="overlay" id="xm-screen" style="align-items:center;justify-content:center">
+  <div style="position:fixed;top:14px;right:14px;display:flex;gap:6px;z-index:10">
+    <button class="btn b-gray" onclick="zoomX(-0.2)">🔍-</button>
+    <button class="btn b-teal" onclick="zoomX(0)">100%</button>
+    <button class="btn b-gray" onclick="zoomX(0.2)">🔍+</button>
+    <button class="btn b-red" onclick="document.getElementById('xm-screen').style.display='none'">✖ Đóng</button>
+  </div>
+  <img id="x-img" style="max-width:95%;max-height:90vh;transition:transform .15s">
+</div>
+<!-- ==================== KHUNG 16: SỔ KHÁM BỆNH & TRA CỨU LỊCH SỬ ==================== -->
+<div class="overlay" id="hist-screen">
+  <div style="max-width:1100px;width:100%;margin:0 auto">
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;border-bottom:1px solid #334155;padding-bottom:10px;gap:8px">
+      <h3 style="margin:0;color:#2dd4bf" id="hist-title">📖 SỔ KHÁM BỆNH & TRA CỨU LỊCH SỬ</h3>
+      <div style="display:flex;gap:6px">
+        <button class="btn b-green" onclick="document.getElementById('hist-screen').style.display='none';openNewPatient()">+ Tạo BN Mới</button>
+        <button class="btn b-teal" onclick="window.print()">🖨️ In Sổ</button>
+        <button class="btn b-red" onclick="document.getElementById('hist-screen').style.display='none'">✖ Đóng</button>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;margin:10px 0" class="no-print">
+      <input id="hist-q" placeholder="🔍 Nhập mã BN001, họ tên, SĐT hoặc chẩn đoán để tra cứu toàn bộ lịch sử..." style="flex:1;margin:0" oninput="renderHistoryModal()">
+      <button class="btn b-gray" onclick="document.getElementById('hist-q').value='';renderHistoryModal()">Xem tất cả</button>
+    </div>
+    <div id="hist-body"></div>
+  </div>
+</div>
+<!-- ==================== KHUNG 17: SCRIPT - HẰNG SỐ & DỮ LIỆU CHÍNH ==================== -->
+<script>
+const STEPS = [
+  { name: 'Thủ thuật 1 (20p)', sec: 1200, col: '#16a34a' }, { name: 'Nghỉ giữa (5p)', sec: 300, col: '#eab308' },
+  { name: 'Thủ thuật 2 (20p)', sec: 1200, col: '#2563eb' }, { name: 'Kết thúc thủ thuật', sec: 0, col: '#9333ea' },
+  { name: 'Nghỉ dọn máy (1p)', sec: 60, col: '#ea580c' }, { name: 'Sẵn sàng nhận BN mới', sec: 0, col: '#0d9488' }
+];
+let appData = JSON.parse(localStorage.getItem('phcn24_max')) || {
+  pin: '1234', dark: true, cloud: true, bg: '', logo: '', lastSync: '',
+  cas: ['Ca 1', 'Ca 2', 'Ca 3', 'Ca 4', 'Ca 5'],
+  ktvs: ['KTV VŨ', 'KTV THẢO', 'KTV ANH', 'KTV HƯNG'],
+  mays: ['ĐIỆN XUNG 1', 'SÓNG NGẮN', 'HỒNG NGOẠI 1', 'SIÊU ÂM 1', 'TẬP XE ĐẠP 1', 'KÉO GIÃN CS CỔ - LƯNG 1'],
+  tts: ['Điện xung giảm đau', 'Siêu âm điều trị', 'Sóng ngắn trị liệu', 'Kéo giãn cột sống'],
+  bts: [{ name: 'Tập vận động khớp vai', tech: 'Đưa tay lên cao từ từ, giữ 10s, lặp 10 lần.', img: '' }],
+  notes: ['Chườm ấm 15p trước khi tập', 'Tránh mang vác nặng, cúi gập lưng'],
+  dispatches: [], records: [], customRevisits: [], timers: []
+};
+let seenMap = JSON.parse(localStorage.getItem('phcn_seen')) || {};
+let noteMap = JSON.parse(localStorage.getItem('phcn_notes')) || {};
+let tempXray = '', tempBtImg = '', schedView = 'week', tvMode = 'timer', stMode = 'week';
+let zApp = 1, tvZoom = 1, zX = 1, isPort = false;
+
+// ==================== KHUNG 18: TIỆN ÍCH CHUỖI, NGÀY THÁNG & MÃ BN ====================
+const sortABC = (a, b) => (a.ten || '').localeCompare(b.ten || '', 'vi');
+function escHtml(s) {
+  return String(s ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+}
+function escJs(s) {
+  return String(s ?? '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '\\"').replace(/\n/g, '\\n');
+}
+function toLocalISO(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function parseLocal(str) { const p = str.split('-').map(Number); return new Date(p[0], p[1] - 1, p[2]); }
+function fmtVN(dateStr) { return dateStr ? dateStr.split('-').reverse().join('/') : ''; }
+function addDaysDate(dateStr, days) {
+  if (!dateStr) return '';
+  const d = parseLocal(dateStr); d.setDate(d.getDate() + Number(days || 0));
+  return toLocalISO(d);
+}
+function getNextPatientCode() {
+  const used = new Set((appData.records || []).map(r => String(r.pCode || ('BN' + String(r.code || 0).padStart(3, '0'))).toUpperCase()));
+  let n = 1;
+  while (used.has('BN' + String(n).padStart(3, '0'))) n++;
+  return 'BN' + String(n).padStart(3, '0');
+}
+function getPatientCode(r) { return String(r.pCode || ('BN' + String(r.code || 0).padStart(3, '0'))).toUpperCase(); }
+
+// ==================== KHUNG 19: ĐÁNH DẤU ĐÃ XEM & GHI CHÚ NHANH ====================
+function toggleSeen(k) { seenMap[k] = !seenMap[k]; localStorage.setItem('phcn_seen', JSON.stringify(seenMap)); renderAll(); }
+function saveNote(k, v) { noteMap[k] = v; localStorage.setItem('phcn_notes', JSON.stringify(noteMap)); }
+function clearSeen(p) { Object.keys(seenMap).forEach(k => { if (k.startsWith(p)) delete seenMap[k]; }); localStorage.setItem('phcn_seen', JSON.stringify(seenMap)); renderAll(); }
+function chkUI(k) {
+  const val = escHtml(noteMap[k] || '');
+  return '<div class="chk-row no-print"><input type="checkbox" ' + (seenMap[k] ? 'checked' : '') + ' onchange="toggleSeen(\'' + k + '\')" title="Đánh dấu đã xem"><input class="note-in" placeholder="Ghi chú nhanh..." value="' + val + '" oninput="saveNote(\'' + k + '\',this.value)"></div>' + (val ? '<div style="font-size:11px;color:#eab308;margin-top:2px">📝 ' + val + '</div>' : '');
+}
+
+// ==================== KHUNG 20: ZOOM MÀN HÌNH, XOAY DỌC & IN TƯƠNG PHẢN CAO ====================
+function zoomApp(d) {
+  zApp = d === 0 ? 1 : Math.min(1.6, Math.max(0.4, +(zApp + d).toFixed(2)));
+  const w = document.getElementById('wrap');
+  w.style.transform = 'scale(' + zApp + ')';
+  w.style.width = zApp < 1 ? (100 / zApp).toFixed(1) + '%' : '100%';
+  document.getElementById('z-lbl').innerText = Math.round(zApp * 100) + '%';
+}
+function fitScreen() {
+  const w = window.innerWidth;
+  if (w < 1100) { zApp = +(w / 1150).toFixed(2); zoomApp(0.001); } else zoomApp(0);
+}
+function togglePortrait() {
+  isPort = !isPort; document.body.classList.toggle('portrait', isPort);
+  document.getElementById('btn-rot').innerText = isPort ? '🔄 Xoay ngang' : '🔄 Xoay dọc';
+  fitScreen();
+}
+function openXrayZoom(src) { zX = 1; const img = document.getElementById('x-img'); img.src = src; img.style.transform = 'scale(1)'; document.getElementById('xm-screen').style.display = 'flex'; }
+function zoomX(d) { zX = d === 0 ? 1 : Math.min(3, Math.max(0.5, +(zX + d).toFixed(1))); document.getElementById('x-img').style.transform = 'scale(' + zX + ')'; }
+function printHighContrast() {
+  document.body.classList.add('hc-print');
+  setTimeout(() => { window.print(); document.body.classList.remove('hc-print'); }, 150);
+}
+
+// ==================== KHUNG 21: LƯU TRỮ DỮ LIỆU & NÉN ẢNH ====================
+function save(autoPush = false) {
+  try {
+    localStorage.setItem('phcn24_max', JSON.stringify(appData));
+    if (autoPush && appData.cloud && typeof google !== 'undefined' && google.script) cloudSync('push', true);
+  } catch (e) {
+    alert('⚠️ Bộ nhớ trình duyệt đầy! Hãy xóa bớt ảnh hoặc bấm Xuất Sync để sao lưu.');
+  }
+  renderAll();
+}
+function compressImg(file, maxW, cb) {
+  const r = new FileReader();
+  r.onload = ev => {
+    const img = new Image();
+    img.onload = () => {
+      const sc = Math.min(1, maxW / img.width), cv = document.createElement('canvas');
+      cv.width = img.width * sc; cv.height = img.height * sc;
+      cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+      cb(cv.toDataURL('image/jpeg', 0.7));
+    };
+    img.src = ev.target.result;
+  };
+  r.readAsDataURL(file);
+}
+function setStatus(txt) { document.getElementById('cloud-status').innerText = txt; }
+
+// ==================== KHUNG 22: ĐỒNG BỘ CLOUD GOOGLE APPS SCRIPT ====================
+function toggleCloud() {
+  appData.cloud = !appData.cloud;
+  document.getElementById('btn-cloud').innerText = 'Cloud: ' + (appData.cloud ? 'Bật' : 'Tắt');
+  setStatus(appData.cloud ? 'Cloud: Đã bật sẵn sàng' : 'Cloud: Đang tắt (Chạy Offline)');
+  save();
+}
+function cloudSync(mode, silent = false) {
+  if (!appData.cloud) return !silent && alert('Chế độ Cloud đang Tắt! Hãy bấm "Cloud: Bật" trước.');
+  if (typeof google === 'undefined' || !google.script) {
+    setStatus('Offline cục bộ (Dùng Xuất/Nhập Sync)');
+    return !silent && alert('Bạn đang chạy file Offline trên máy tính.\nĐể đẩy lên Cloud, hãy mở ứng dụng qua link Google Apps Script hoặc dùng nút "Xuất Sync"!');
+  }
+  setStatus(mode === 'push' ? '⏳ Đang đẩy dữ liệu lên Cloud...' : '⏳ Đang tải dữ liệu từ Cloud...');
+  if (mode === 'push') {
+    google.script.run
+      .withSuccessHandler(() => {
+        appData.lastSync = new Date().toLocaleTimeString('vi-VN');
+        localStorage.setItem('phcn24_max', JSON.stringify(appData));
+        setStatus('✅ Đã đẩy lên Cloud lúc ' + appData.lastSync);
+        if (!silent) alert('✅ Đã đẩy toàn bộ dữ liệu lên Cloud thành công!');
+      })
+      .withFailureHandler(err => { setStatus('❌ Lỗi đẩy Cloud'); if (!silent) alert('Lỗi Cloud: ' + err); })
+      .saveDataToSheet(JSON.stringify(appData));
+  } else {
+    google.script.run
+      .withSuccessHandler(res => {
+        if (res) { appData = JSON.parse(res); save(); setStatus('✅ Đã tải dữ liệu mới nhất từ Cloud'); if (!silent) alert('✅ Đã đồng bộ dữ liệu từ Cloud về máy!'); }
+        else if (!silent) alert('Trên Cloud chưa có dữ liệu lưu trữ.');
+      })
+      .withFailureHandler(err => { setStatus('❌ Lỗi tải Cloud'); if (!silent) alert('Lỗi tải Cloud: ' + err); })
+      .loadDataFromSheet();
+  }
+}
+function refreshApp() {
+  renderAll();
+  if (appData.cloud && typeof google !== 'undefined' && google.script) cloudSync('pull', true);
+  else setStatus('Đã làm mới giao diện lúc ' + new Date().toLocaleTimeString('vi-VN'));
+}
+
+
+// ==================== KHUNG 23: PIN, HÌNH NỀN, LOGO BSH & GIAO DIỆN ====================
+function changePin() {
+  if (prompt('Nhập mã PIN hiện tại:') !== appData.pin) return alert('PIN hiện tại không đúng!');
+  const np = prompt('Nhập mã PIN mới (đúng 4 chữ số):');
+  if (np && /^\d{4}$/.test(np)) { appData.pin = np; save(true); alert('✅ Đã đổi và lưu mã PIN mới thành công!'); }
+  else alert('PIN phải gồm đúng 4 chữ số!');
+}
+function setBgImage(e) {
+  const f = e.target.files[0];
+  if (!f) { appData.bg = ''; document.body.style.backgroundImage = 'none'; return save(); }
+  compressImg(f, 1280, url => { appData.bg = url; document.body.style.backgroundImage = 'url(' + url + ')'; save(); });
+}
+function setCustomLogo(e) {
+  const f = e.target.files[0];
+  if (!f) return;
+  compressImg(f, 200, url => {
+    appData.logo = url;
+    applyCustomLogo();
+    save(true);
+  });
+}
+function applyCustomLogo() {
+  if (appData.logo) {
+    document.getElementById('bsh-logo-slot').innerHTML = '<img src="' + appData.logo + '" alt="Logo BSH">';
+  }
+}
+function toggleDark() { appData.dark = !appData.dark; document.body.classList.toggle('dark', appData.dark); save(); }
+function lockApp() { sessionStorage.removeItem('ok'); document.getElementById('pin-screen').style.display = 'flex'; }
+function unlockApp() {
+  if (document.getElementById('pin-inp').value === appData.pin) { sessionStorage.setItem('ok', '1'); document.getElementById('pin-screen').style.display = 'none'; document.getElementById('pin-inp').value = ''; }
+  else alert('Sai mã PIN!');
+}
+
+
+// ==================== KHUNG 24: THIẾT KẾ BÀI TẬP TẠI NHÀ ====================
+function readBtImg(e) {
+  const f = e.target.files[0]; if (!f) return;
+  compressImg(f, 700, url => {
+    tempBtImg = url;
+    document.getElementById('bt-img-prev').innerHTML = '<img src="' + url + '" style="max-height:80px;border-radius:6px"> <button class="btn b-red" onclick="clearBtImg()">Xóa</button>';
+  });
+}
+function clearBtImg() { tempBtImg = ''; document.getElementById('bt-img-inp').value = ''; document.getElementById('bt-img-prev').innerHTML = ''; }
+function saveBtDesign() {
+  const name = document.getElementById('bt-name').value.trim(), tech = document.getElementById('bt-tech').value.trim();
+  if (!name) return alert('Nhập tên bài tập!');
+  const idx = Number(document.getElementById('bt-edit-idx').value);
+  if (idx >= 0) appData.bts[idx] = { name: name, tech: tech, img: tempBtImg };
+  else appData.bts.unshift({ name: name, tech: tech, img: tempBtImg });
+  resetBtForm(); save(true);
+}
+function editBtDesign(idx) {
+  const b = appData.bts[idx]; if (!b) return;
+  document.getElementById('bt-form-title').innerText = '✏️ Sửa Bài Tập Tại Nhà';
+  document.getElementById('bt-edit-idx').value = idx;
+  document.getElementById('bt-name').value = b.name || b;
+  document.getElementById('bt-tech').value = b.tech || '';
+  tempBtImg = b.img || '';
+  document.getElementById('bt-img-prev').innerHTML = tempBtImg ? '<img src="' + tempBtImg + '" style="max-height:80px;border-radius:6px"> <button class="btn b-red" onclick="clearBtImg()">Xóa</button>' : '';
+}
+function delBtDesign(idx) { if (confirm('Xóa bài tập này?')) { appData.bts.splice(idx, 1); save(true); } }
+function resetBtForm() {
+  document.getElementById('bt-form-title').innerText = '🏋️ Thiết Kế Bài Tập Tại Nhà (Kỹ thuật & Ảnh)';
+  document.getElementById('bt-edit-idx').value = -1;
+  document.getElementById('bt-name').value = ''; document.getElementById('bt-tech').value = ''; clearBtImg();
+}
+function renderBtDesigns() {
+  document.getElementById('list-bt-designs').innerHTML = appData.bts.map((b, i) => {
+    const name = b.name || b, tech = b.tech || '', img = b.img || '';
+    return '<div class="slot" style="margin-bottom:8px">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center">' +
+        '<b style="color:var(--acc)">' + escHtml(name) + '</b>' +
+        '<div style="display:flex;gap:4px">' +
+          '<button class="btn b-teal" style="padding:2px 6px" onclick="assignBtToRecord(' + i + ')">+ Hồ sơ</button>' +
+          '<button class="btn b-yel" style="padding:2px 6px" onclick="editBtDesign(' + i + ')">Sửa</button>' +
+          '<button class="btn b-red" style="padding:2px 6px" onclick="delBtDesign(' + i + ')">Xóa</button>' +
+        '</div>' +
+      '</div>' +
+      (tech ? '<div style="font-size:11px;color:var(--sub);margin-top:4px"><b>Kỹ thuật:</b> ' + escHtml(tech) + '</div>' : '') +
+      (img ? '<img src="' + img + '" style="max-height:80px;border-radius:6px;margin-top:5px;cursor:zoom-in" onclick="openXrayZoom(\'' + img + '\')">' : '') +
+    '</div>';
+  }).join('') || '<small>Chưa có bài tập nào</small>';
+}
+function assignBtToRecord(idx) {
+  const b = appData.bts[idx]; if (!b) return;
+  const name = b.name || b, tech = b.tech ? ' (' + b.tech + ')' : '';
+  pickTag('hs-bt', name); if (tech) pickTag('hs-note', name + tech); switchTab(2);
+}
+
+
+
+// ==================== KHUNG 25: HỒ SƠ BỆNH ÁN & KIỂM TRA TRÙNG TÊN ====================
+function calcRevisitPreview() {
+  document.getElementById('hs-revisit').value = addDaysDate(document.getElementById('hs-start').value, document.getElementById('hs-days').value);
+}
+function readXray(e) {
+  const f = e.target.files[0]; if (!f) return;
+  compressImg(f, 800, url => {
+    tempXray = url;
+    document.getElementById('hs-xray-preview').innerHTML = '<img src="' + url + '" style="max-height:80px;border-radius:6px"> <button class="btn b-red" onclick="clearXray()">Xóa</button>';
+  });
+}
+function clearXray() { tempXray = ''; document.getElementById('hs-img').value = ''; document.getElementById('hs-xray-preview').innerHTML = ''; }
+
+function checkDuplicateName() {
+  const ten = document.getElementById('hs-ten').value.trim().toUpperCase();
+  const editId = Number(document.getElementById('hs-edit-id').value || 0);
+  const box = document.getElementById('dup-name-box');
+  if (!ten || editId) { box.style.display = 'none'; return; }
+  const same = appData.records.filter(r => r.ten === ten);
+  if (!same.length) { box.style.display = 'none'; return; }
+  const uniq = new Map();
+  same.forEach(r => { const c = getPatientCode(r); if (!uniq.has(c)) uniq.set(c, r); });
+  let html = '⚠️ <b>Phát hiện trùng tên trong danh sách:</b><br>';
+  uniq.forEach((r, c) => {
+    html += '<div style="margin-top:4px;display:flex;justify-content:space-between;align-items:center;gap:4px">' +
+      '<span>• <b>' + c + '</b> - ' + escHtml(r.ten) + ' (NS: ' + escHtml(r.tuoi || '?') + ', SĐT: ' + escHtml(r.sdt || '?') + ')</span>' +
+      '<button type="button" class="btn b-blue" style="padding:2px 6px;font-size:11px" onclick="addNewEpisode(' + r.id + ')">Dùng mã ' + c + ' (Đợt mới)</button>' +
+    '</div>';
+  });
+  html += '<div style="margin-top:4px;color:var(--sub)">Nếu là người khác trùng tên, giữ nguyên mã mới <b>' + document.getElementById('hs-pcode').value + '</b>.</div>';
+  box.innerHTML = html; box.style.display = 'block';
+}
+// ==================== KHUNG 26A: SỔ KHÁM BỆNH & LƯU/SỬA HỒ SƠ ====================
+function quickHistorySearch(q) {
+  document.getElementById('hist-screen').style.display = 'flex';
+  document.getElementById('hist-q').value = (q || '').trim();
+  renderHistoryModal();
+}
+function renderHistoryModal() {
+  const q = (document.getElementById('hist-q').value || '').toLowerCase();
+  const list = appData.records.filter(r => !q || r.ten.toLowerCase().includes(q) || getPatientCode(r).toLowerCase().includes(q) || (r.sdt || '').includes(q) || r.cd.toLowerCase().includes(q));
+  const groups = new Map();
+  list.forEach(r => {
+    const c = getPatientCode(r);
+    if (!groups.has(c)) groups.set(c, []);
+    groups.get(c).push(r);
+  });
+  let html = '';
+  groups.forEach((eps, c) => {
+    eps.sort((a, b) => (b.start || '').localeCompare(a.start || ''));
+    const p = eps[0];
+    html += '<div class="box" style="border-left:4px solid #2dd4bf">';
+    html += '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;border-bottom:1px solid var(--bd);padding-bottom:6px;margin-bottom:8px">';
+    html += '<div><b style="font-size:14px;color:#2dd4bf">' + c + ' - ' + escHtml(p.ten) + '</b> <span style="font-size:12px;color:var(--sub)">(' + escHtml(p.tuoi || '?') + ' - ' + escHtml(p.gt) + ' | SĐT: ' + escHtml(p.sdt || 'Trống') + ')</span></div>';
+    html += '<div style="display:flex;gap:5px" class="no-print">';
+    html += '<button class="btn b-blue" onclick="document.getElementById(\'hist-screen\').style.display=\'none\';addNewEpisode(' + p.id + ')">➕ Thêm đợt mới</button>';
+    html += '<button class="btn b-teal" onclick="document.getElementById(\'hist-screen\').style.display=\'none\';pushRecordToDispatch(' + p.id + ')">⚡ Điều phối</button>';
+    html += '</div></div>';
+    html += '<table><thead><tr><th>Đợt</th><th>Ngày Bắt Đầu</th><th>Số Ngày</th><th>Chẩn Đoán / ICD</th><th>Thủ Thuật & Bài Tập</th><th>Tái Khám</th><th class="no-print">Sửa</th></tr></thead><tbody>';
+    html += eps.map((e, idx) => '<tr><td><b>Đợt ' + (eps.length - idx) + '</b></td><td>' + fmtVN(e.start) + '</td><td>' + e.days + ' ngày</td><td><b>' + escHtml(e.cd) + '</b></td><td>' + (e.tt ? 'TT: ' + escHtml(e.tt) + '<br>' : '') + (e.bt ? 'BT: ' + escHtml(e.bt) : '') + '</td><td>' + (e.revisit ? '<b style="color:#38bdf8">' + fmtVN(e.revisit) + '</b>' : '-') + '</td><td class="no-print"><button class="btn b-yel" style="padding:2px 6px" onclick="document.getElementById(\'hist-screen\').style.display=\'none\';editRecord(' + e.id + ')">Sửa</button></td></tr>').join('');
+    html += '</tbody></table></div>';
+  });
+  document.getElementById('hist-body').innerHTML = html || '<div class="box" style="text-align:center">Không tìm thấy lịch sử khám bệnh phù hợp</div>';
+}
+
+function saveRecord() {
+  const ten = document.getElementById('hs-ten').value.trim().toUpperCase(), cd = document.getElementById('hs-cd').value.trim().toUpperCase();
+  if (!ten || !cd) return alert('Nhập Họ tên và Chẩn đoán!');
+  const editId = Number(document.getElementById('hs-edit-id').value || 0);
+  const start = document.getElementById('hs-start').value || toLocalISO(new Date());
+  const days = Number(document.getElementById('hs-days').value || 14);
+  const existing = appData.records.find(x => x.id === editId);
+  let pCode = (document.getElementById('hs-pcode').value.trim() || (existing ? getPatientCode(existing) : getNextPatientCode())).toUpperCase();
+  if (!editId && !document.getElementById('hs-form-title').innerText.includes('Đợt')) {
+    const usedCodes = new Set(appData.records.map(r => getPatientCode(r)));
+    if (usedCodes.has(pCode)) pCode = getNextPatientCode();
+  }
+  const obj = {
+    id: editId || Date.now(), code: existing ? existing.code : (appData.records.length + 1), pCode: pCode,
+    ten: ten, tuoi: document.getElementById('hs-tuoi').value.trim(), gt: document.getElementById('hs-gt').value,
+    sdt: document.getElementById('hs-sdt').value.trim(), cd: cd, start: start, days: days, revisit: document.getElementById('hs-revisit').value,
+    tt: document.getElementById('hs-tt').value.trim(), bt: document.getElementById('hs-bt').value.trim(),
+    note: document.getElementById('hs-note').value.trim(), xray: tempXray
+  };
+  if (editId) { const i = appData.records.findIndex(x => x.id === editId); if (i > -1) appData.records[i] = obj; }
+  else appData.records.unshift(obj);
+  resetRecordForm(); save(true);
+}
+// ==================== KHUNG 26B: THAO TÁC & HIỂN THỊ HỒ SƠ BỆNH ÁN ====================
+function editRecord(id) {
+  const r = appData.records.find(x => x.id === id); if (!r) return;
+  switchTab(2); document.getElementById('hs-form-title').innerText = '✏️ Sửa Hồ sơ ' + getPatientCode(r);
+  document.getElementById('dup-name-box').style.display = 'none';
+  document.getElementById('hs-edit-id').value = r.id; document.getElementById('hs-pcode').value = getPatientCode(r);
+  document.getElementById('hs-ten').value = r.ten; document.getElementById('hs-tuoi').value = r.tuoi || '';
+  document.getElementById('hs-gt').value = r.gt || 'Nam'; document.getElementById('hs-sdt').value = r.sdt || '';
+  document.getElementById('hs-cd').value = r.cd; document.getElementById('hs-start').value = r.start;
+  document.getElementById('hs-days').value = r.days; document.getElementById('hs-revisit').value = r.revisit || '';
+  document.getElementById('hs-tt').value = r.tt || ''; document.getElementById('hs-bt').value = r.bt || '';
+  document.getElementById('hs-note').value = r.note || ''; tempXray = r.xray || '';
+  document.getElementById('hs-xray-preview').innerHTML = tempXray ? '<img src="' + tempXray + '" style="max-height:80px;border-radius:6px"> <button class="btn b-red" onclick="clearXray()">Xóa</button>' : '';
+}
+function addNewEpisode(id) {
+  const r = appData.records.find(x => x.id === id); if (!r) return;
+  switchTab(2); document.getElementById('hs-form-title').innerText = '➕ Đợt Điều Trị Mới (' + getPatientCode(r) + ')';
+  document.getElementById('dup-name-box').style.display = 'none';
+  document.getElementById('hs-edit-id').value = ''; document.getElementById('hs-pcode').value = getPatientCode(r);
+  document.getElementById('hs-ten').value = r.ten; document.getElementById('hs-tuoi').value = r.tuoi || '';
+  document.getElementById('hs-gt').value = r.gt || 'Nam'; document.getElementById('hs-sdt').value = r.sdt || '';
+  document.getElementById('hs-cd').value = r.cd; document.getElementById('hs-start').value = toLocalISO(new Date());
+  document.getElementById('hs-days').value = r.days || 14; calcRevisitPreview();
+  document.getElementById('hs-tt').value = r.tt || ''; document.getElementById('hs-bt').value = r.bt || '';
+  document.getElementById('hs-note').value = ''; tempXray = r.xray || '';
+  document.getElementById('hs-xray-preview').innerHTML = tempXray ? '<img src="' + tempXray + '" style="max-height:80px;border-radius:6px"> <button class="btn b-red" onclick="clearXray()">Xóa</button>' : '';
+}
+function resetRecordForm() {
+  document.getElementById('hs-form-title').innerText = 'Hồ sơ Bệnh án & Chỉ định';
+  document.getElementById('dup-name-box').style.display = 'none';
+  ['hs-edit-id', 'hs-ten', 'hs-tuoi', 'hs-sdt', 'hs-cd', 'hs-tt', 'hs-bt', 'hs-note'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('hs-pcode').value = getNextPatientCode();
+  document.getElementById('hs-days').value = 14; clearXray(); calcRevisitPreview();
+}
+function delRec(id) { if (confirm('Xóa đợt hồ sơ này?')) { appData.records = appData.records.filter(x => x.id !== id); save(true); } }
+function openNewPatient() { resetRecordForm(); switchTab(2); }
+function pushRecordToDispatch(id) {
+  const r = appData.records.find(x => x.id === id); if (!r) return;
+  resetForm(); document.getElementById('dp-ten').value = r.ten; document.getElementById('dp-ns').value = r.tuoi || '';
+  document.getElementById('dp-icd').value = r.cd || '';
+  if (r.tt) {
+    const tts = r.tt.split(',').map(x => x.trim().toUpperCase()).filter(Boolean);
+    if (tts[0]) document.getElementById('dp-tt1').value = tts[0];
+    if (tts[1]) document.getElementById('dp-tt2').value = tts[1];
+  }
+  autoNextTime(); checkConflict(); switchTab(0);
+}
+function renderRecords() {
+  const q = (document.getElementById('search-hs').value || '').toLowerCase(), srt = document.getElementById('srt-hs').value;
+  let list = appData.records.filter(r => r.ten.toLowerCase().includes(q) || getPatientCode(r).toLowerCase().includes(q) || (r.sdt || '').includes(q) || r.cd.toLowerCase().includes(q));
+  if (srt === 'abc') list.sort(sortABC);
+  else if (srt === 'code') list.sort((a, b) => getPatientCode(a).localeCompare(getPatientCode(b)));
+  const countMap = {};
+  appData.records.forEach(r => { const c = getPatientCode(r); countMap[c] = (countMap[c] || 0) + 1; });
+  const box = document.getElementById('list-records');
+  if (!list.length) { box.innerHTML = '<small>Chưa có hồ sơ nào</small>'; return; }
+  box.innerHTML = list.map(r => {
+    const c = getPatientCode(r), epCnt = countMap[c] || 1;
+    let s = '<div class="slot" style="margin-bottom:10px">';
+    s += '<div style="display:flex;justify-content:space-between"><b><span style="color:#2dd4bf">' + c + '</span> - ' + escHtml(r.ten) + ' (' + escHtml(r.tuoi) + ' - ' + escHtml(r.gt) + ')</b><span style="color:var(--sub)">SĐT: ' + escHtml(r.sdt) + '</span></div>';
+    s += '<div style="color:#f59e0b;font-weight:600">Chẩn đoán: ' + escHtml(r.cd) + '</div>';
+    s += '<div style="font-size:11px;margin:3px 0">Đợt tập: <b>' + fmtVN(r.start) + '</b> | Tập: <b>' + r.days + ' ngày</b>' + (r.revisit ? ' | Tái khám: <b style="color:#38bdf8">' + fmtVN(r.revisit) + '</b>' : '') + '</div>';
+    if (r.tt) s += '<div style="font-size:11px">• Thủ thuật: ' + escHtml(r.tt) + '</div>';
+    if (r.bt) s += '<div style="font-size:11px;color:#2dd4bf">• Bài tập: ' + escHtml(r.bt) + '</div>';
+    if (r.note) s += '<div style="font-size:11px;color:#eab308">• Note: ' + escHtml(r.note) + '</div>';
+    if (r.xray) s += '<div style="margin-top:6px"><img src="' + r.xray + '" style="max-height:90px;border-radius:6px;cursor:zoom-in" onclick="openXrayZoom(this.src)"></div>';
+    s += '<div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:5px" class="no-print">';
+    s += '<button class="btn b-teal" onclick="pushRecordToDispatch(' + r.id + ')">⚡ Điều Phối</button>';
+    s += '<button class="btn b-pur" onclick="quickHistorySearch(\'' + c + '\')">📖 Sổ khám (' + epCnt + ' đợt)</button>';
+    s += '<button class="btn b-blue" onclick="addNewEpisode(' + r.id + ')">➕ Đợt Mới</button>';
+    s += '<button class="btn b-yel" onclick="editRecord(' + r.id + ')">✏️ Sửa</button>';
+    s += '<button class="btn b-red" onclick="delRec(' + r.id + ')">🗑️ Xóa</button>';
+    s += '</div></div>';
+    return s;
+  }).join('');
+}
+// ==================== KHUNG 27A: TÍNH NGÀY TRONG TUẦN & ĐẾM NGÀY TẬP ====================
+function getWeekDates(baseStr) {
+  const d = parseLocal(baseStr), day = d.getDay();
+  const diff = d.getDate() - day + (day === 0 ? -6 : 1);
+  const mon = new Date(d.getFullYear(), d.getMonth(), diff);
+  return [0, 1, 2, 3, 4].map(i => toLocalISO(new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + i)));
+}
+function countWorkDays(startStr, curStr) {
+  let s = parseLocal(startStr), e = parseLocal(curStr);
+  if (e < s || e.getDay() === 0 || e.getDay() === 6) return 0;
+  let cnt = 0;
+  for (let d = new Date(s); d <= e; d.setDate(d.getDate() + 1)) {
+    if (d.getDay() !== 0 && d.getDay() !== 6) cnt++;
+  }
+  return cnt;
+}
+function setSchedView(v) {
+  schedView = v;
+  document.getElementById('btn-view-day').className = v === 'day' ? 'btn b-teal' : 'btn b-gray';
+  document.getElementById('btn-view-week').className = v === 'week' ? 'btn b-teal' : 'btn b-gray';
+  renderSchedule();
+}
+function shiftWeek(days) {
+  const d = parseLocal(document.getElementById('sched-date').value);
+  d.setDate(d.getDate() + days);
+  syncDate(toLocalISO(d));
+}
+function syncDate(val) {
+  if (!val) return;
+  document.getElementById('filter-date').value = val;
+  document.getElementById('sched-date').value = val;
+  document.getElementById('st-date').value = val;
+  renderAll();
+}
+// ==================== KHUNG 27B: HIỂN THỊ LỊCH NGÀY & LỊCH TUẦN ====================
+function renderSchedule() {
+  const baseDate = document.getElementById('sched-date').value;
+  const q = (document.getElementById('sched-search').value || '').toLowerCase();
+  const wkDates = getWeekDates(baseDate);
+  const names = ['Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6'];
+  document.getElementById('week-range-title').innerText = 'Tuần làm việc: ' + fmtVN(wkDates[0]).slice(0, 5) + ' — ' + fmtVN(wkDates[4]).slice(0, 5) + ' (T2 - T6)';
+
+  let recs = appData.records.filter(r => !q || r.ten.toLowerCase().includes(q) || getPatientCode(r).toLowerCase().includes(q) || r.cd.toLowerCase().includes(q));
+  if (document.getElementById('srt-sc').value === 'abc') recs.sort(sortABC);
+  else recs.sort((a, b) => getPatientCode(a).localeCompare(getPatientCode(b)));
+
+  const getOnDate = (dStr) => recs.map(r => {
+    const idx = countWorkDays(r.start, dStr);
+    return (idx >= 1 && idx <= r.days) ? Object.assign({}, r, { curDay: idx }) : null;
+  }).filter(Boolean);
+
+  const box = document.getElementById('schedule-container');
+  if (schedView === 'week') {
+    let colsHtml = wkDates.map((dStr, i) => {
+      const isToday = dStr === baseDate;
+      const items = getOnDate(dStr).map(p => {
+        const k = 'sc_' + p.id + '_' + dStr;
+        const pc = getPatientCode(p);
+        let card = '<div class="wk-card ' + (seenMap[k] ? 'seen' : '') + '">';
+        card += '<div style="display:flex;justify-content:space-between;color:#2dd4bf;font-weight:700"><span>' + pc + ' ' + escHtml(p.ten) + '</span><span>(' + p.curDay + '/' + p.days + ')</span></div>';
+        card += '<div style="color:#cbd5e1;margin-top:3px">' + escHtml(p.cd) + '</div>';
+        if (p.bt) card += '<div style="color:#fde047;margin-top:2px">BT: ' + escHtml(p.bt) + '</div>';
+        card += chkUI(k);
+        card += '<div style="margin-top:4px;border-top:1px solid #1e293b;padding-top:3px" class="no-print">';
+        card += '<a href="javascript:quickHistorySearch(\'' + pc + '\')" style="color:#c084fc;text-decoration:none">Sổ khám</a> | ';
+        card += '<a href="javascript:editRecord(' + p.id + ')" style="color:#38bdf8;text-decoration:none">Sửa</a> | ';
+        card += '<a href="javascript:delRec(' + p.id + ')" style="color:#f43f5e;text-decoration:none">Xóa</a>';
+        card += '</div></div>';
+        return card;
+      }).join('');
+
+      let col = '<div style="background:var(--panel);border:' + (isToday ? '2px solid #2dd4bf' : '1px solid var(--bd)') + ';border-radius:8px;padding:8px;min-height:240px">';
+      col += '<div style="text-align:center;font-weight:700;padding-bottom:6px;margin-bottom:8px;border-bottom:1px solid var(--bd);color:' + (isToday ? '#2dd4bf' : 'var(--txt)') + '">' + names[i] + ' (' + fmtVN(dStr).slice(0, 5) + ')</div>';
+      col += items || '<div style="text-align:center;color:var(--sub);font-size:12px;margin-top:30px">Trống</div>';
+      col += '</div>';
+      return col;
+    }).join('');
+    box.innerHTML = '<div class="week-grid">' + colsHtml + '</div>';
+  } else {
+    const list = getOnDate(baseDate);
+    let rows = list.map(p => {
+      const k = 'sc_' + p.id + '_' + baseDate;
+      const pc = getPatientCode(p);
+      let tr = '<tr class="' + (seenMap[k] ? 'seen' : '') + '">';
+      tr += '<td class="no-print">' + chkUI(k) + '</td>';
+      tr += '<td><b>' + pc + '</b></td>';
+      tr += '<td><b>' + escHtml(p.ten) + '</b></td>';
+      tr += '<td><b style="color:#2dd4bf">' + p.curDay + '/' + p.days + '</b></td>';
+      tr += '<td>' + escHtml(p.cd) + '</td>';
+      tr += '<td>' + escHtml(p.bt || '') + '</td>';
+      tr += '<td class="no-print"><button class="btn b-pur" style="padding:2px 6px" onclick="quickHistorySearch(\'' + pc + '\')">Sổ</button> <button class="btn b-yel" style="padding:2px 6px" onclick="editRecord(' + p.id + ')">Sửa</button> <button class="btn b-red" style="padding:2px 6px" onclick="delRec(' + p.id + ')">Xóa</button></td>';
+      tr += '</tr>';
+      return tr;
+    }).join('');
+    box.innerHTML = '<table><thead><tr><th class="no-print">Xem & Ghi chú</th><th>Mã BN</th><th>Tên BN</th><th>Tiến Độ</th><th>Chẩn Đoán</th><th>Bài Tập</th><th class="no-print">Thao Tác</th></tr></thead><tbody>' + (rows || '<tr><td colspan="7" style="text-align:center">Trống (Hoặc ngày nghỉ T7/CN)</td></tr>') + '</tbody></table>';
+  }
+}
+// ==================== KHUNG 28A: ĐIỀU PHỐI KTV/MÁY & KIỂM TRA TRÙNG LỊCH ====================
+function addNewCa() {
+  appData.cas = appData.cas || ['Ca 1', 'Ca 2', 'Ca 3', 'Ca 4', 'Ca 5'];
+  if (appData.cas.length >= 10) return alert('Đã đạt giới hạn tối đa 10 Ca điều trị!');
+  const nextName = 'Ca ' + (appData.cas.length + 1);
+  const custom = prompt('Nhập tên ca mới (' + (appData.cas.length + 1) + '/10):', nextName);
+  if (!custom || !custom.trim()) return;
+  const val = custom.trim();
+  if (!appData.cas.includes(val)) appData.cas.push(val);
+  save(true);
+  document.getElementById('dp-ca').value = val;
+}
+function toMin(t) { if (!t) return 0; const p = t.split(':').map(Number); return p[0] * 60 + p[1]; }
+function toTime(tot) { return String(Math.floor(tot / 60) % 24).padStart(2, '0') + ':' + String(tot % 60).padStart(2, '0'); }
+function getTimeline(gio, hasTT2) {
+  const s1 = toMin(gio), e1 = s1 + 20;
+  if (!hasTT2) return { s1: s1, e1: e1, s2: 0, e2: 0, next: e1 + 1, t1: toTime(s1) + '-' + toTime(e1), t2: '', nextStr: toTime(e1 + 1) };
+  const s2 = e1 + 5, e2 = s2 + 20;
+  return { s1: s1, e1: e1, s2: s2, e2: e2, next: e2 + 1, t1: toTime(s1) + '-' + toTime(e1), t2: toTime(s2) + '-' + toTime(e2), nextStr: toTime(e2 + 1) };
+}
+function isOverlap(a1, a2, b1, b2) { return a1 < b2 && b1 < a2; }
+
+function findScheduleConflicts(candidate, list) {
+  if (!candidate.gio) return [];
+  const cur = getTimeline(candidate.gio, !!(candidate.tt2 && candidate.tt2.trim()));
+  let warns = [];
+  list.filter(d => d.date === candidate.date && d.id !== candidate.id).forEach(d => {
+    const oldHasTT2 = !!(d.tt2 && d.tt2.trim());
+    const old = getTimeline(d.gio, oldHasTT2);
+    if (d.ktv && d.ktv === candidate.ktv && isOverlap(cur.s1, cur.next, old.s1, old.next)) {
+      warns.push('⚠️ Trùng ' + candidate.ktv + ' với ' + d.ten + ' (' + toTime(old.s1) + '-' + old.nextStr + ')');
+    }
+    const cSlots = [];
+    if ((candidate.tt1 && candidate.tt1.trim()) || candidate.may1) cSlots.push({ m: (candidate.may1 || '').trim(), t: (candidate.tt1 || '').trim().toUpperCase(), s: cur.s1, e: cur.e1 });
+    if ((candidate.tt2 && candidate.tt2.trim()) || candidate.may2) cSlots.push({ m: (candidate.may2 || '').trim(), t: (candidate.tt2 || '').trim().toUpperCase(), s: cur.s2, e: cur.e2 });
+
+    const oSlots = [];
+    if ((d.tt1 && d.tt1.trim()) || d.may1) oSlots.push({ m: (d.may1 || '').trim(), t: (d.tt1 || '').trim().toUpperCase(), s: old.s1, e: old.e1 });
+    if ((d.tt2 && d.tt2.trim()) || d.may2) oSlots.push({ m: (d.may2 || '').trim(), t: (d.tt2 || '').trim().toUpperCase(), s: old.s2, e: old.e2 });
+
+    cSlots.forEach(cs => oSlots.forEach(os => {
+      if (isOverlap(cs.s, cs.e, os.s, os.e)) {
+        if (cs.m && os.m && cs.m === os.m) warns.push('⚠️ Trùng máy ' + cs.m + ' với ' + d.ten + ' (' + toTime(os.s) + '-' + toTime(os.e) + ')');
+        if (cs.t && os.t && cs.t === os.t) warns.push('⚠️ Trùng TT ' + cs.t + ' với ' + d.ten + ' (' + toTime(os.s) + '-' + toTime(os.e) + ')');
+      }
+    }));
+  });
+  return Array.from(new Set(warns));
+}
+
+function checkConflict() {
+  const candidate = {
+    id: Number(document.getElementById('edit-id').value || 0),
+    date: document.getElementById('filter-date').value,
+    gio: document.getElementById('dp-gio').value,
+    ktv: document.getElementById('dp-ktv').value,
+    tt1: document.getElementById('dp-tt1').value.trim().toUpperCase(),
+    may1: document.getElementById('dp-may1').value,
+    tt2: document.getElementById('dp-tt2').value.trim().toUpperCase(),
+    may2: document.getElementById('dp-may2').value
+  };
+  const box = document.getElementById('conflict-box');
+  const topBox = document.getElementById('top-conflict-banner');
+  const warns = findScheduleConflicts(candidate, appData.dispatches);
+  const html = warns.map(w => escHtml(w)).join('<br>');
+  box.style.display = warns.length ? 'block' : 'none';
+  box.innerHTML = html;
+  if (topBox) {
+    topBox.style.display = warns.length ? 'block' : 'none';
+    topBox.innerHTML = warns.length ? '🚨 CẢNH BÁO TRÙNG LỊCH:<br>' + html : '';
+  }
+  return warns;
+}
+
+function autoFillFromRecord() {
+  const r = appData.records.find(x => x.ten === document.getElementById('dp-ten').value.trim().toUpperCase());
+  if (r) {
+    document.getElementById('dp-ns').value = r.tuoi || '';
+    document.getElementById('dp-icd').value = r.cd || '';
+    if (r.tt) {
+      const tts = r.tt.split(',').map(x => x.trim().toUpperCase()).filter(Boolean);
+      if (tts[0] && !document.getElementById('dp-tt1').value) document.getElementById('dp-tt1').value = tts[0];
+      if (tts[1] && !document.getElementById('dp-tt2').value) document.getElementById('dp-tt2').value = tts[1];
+    }
+    checkConflict();
+  }
+}
+
+function autoNextTime() {
+  if (document.getElementById('edit-id').value) return;
+  const list = appData.dispatches.filter(d => d.date === document.getElementById('filter-date').value && d.ktv === document.getElementById('dp-ktv').value);
+  if (list.length) document.getElementById('dp-gio').value = toTime(Math.max.apply(null, list.map(d => getTimeline(d.gio, !!(d.tt2 && d.tt2.trim())).next)));
+}
+
+function saveDispatch() {
+  const ten = document.getElementById('dp-ten').value.trim().toUpperCase(), gio = document.getElementById('dp-gio').value;
+  if (!ten || !gio) return alert('Nhập Tên BN và Giờ!');
+  const warns = checkConflict();
+  if (warns.length && !confirm('TRÙNG LỊCH:\n' + warns.join('\n') + '\nVẫn lưu?')) return;
+  const editId = document.getElementById('edit-id').value;
+  const obj = {
+    id: editId ? Number(editId) : Date.now(), date: document.getElementById('filter-date').value,
+    ca: document.getElementById('dp-ca').value, gio: gio, ten: ten, ns: document.getElementById('dp-ns').value.trim(),
+    icd: document.getElementById('dp-icd').value.trim().toUpperCase(), ktv: document.getElementById('dp-ktv').value,
+    tt1: document.getElementById('dp-tt1').value.trim().toUpperCase(), may1: document.getElementById('dp-may1').value,
+    tt2: document.getElementById('dp-tt2').value.trim().toUpperCase(), may2: document.getElementById('dp-may2').value
+  };
+  const hasTT2 = !!(obj.tt2 && obj.tt2.trim());
+  const timerInfo = (obj.tt1 ? obj.tt1 + ' ' : '') + '[' + (obj.may1 || 'Không máy') + ']' + (hasTT2 ? ' + ' + obj.tt2 + ' [' + (obj.may2 || 'Không máy') + ']' : '');
+  if (editId) {
+    const i = appData.dispatches.findIndex(x => x.id === obj.id);
+    if (i > -1) appData.dispatches[i] = obj;
+    const ti = appData.timers.findIndex(x => x.id === obj.id);
+    if (ti > -1) { appData.timers[ti].ten = obj.ten; appData.timers[ti].ktv = obj.ktv; appData.timers[ti].info = timerInfo; }
+  } else {
+    appData.dispatches.push(obj);
+    appData.timers.push({ id: obj.id, ten: obj.ten, ktv: obj.ktv, info: timerInfo, step: 0, rem: STEPS[0].sec, paused: false });
+  }
+  resetForm(); save(true); autoNextTime();
+}
+
+function editDispatch(id) {
+  const d = appData.dispatches.find(x => x.id === id); if (!d) return;
+  ['edit-id','dp-ca','dp-gio','dp-ten','dp-ns','dp-icd','dp-ktv','dp-tt1','dp-may1','dp-tt2','dp-may2'].forEach(k => {
+    const p = k.replace('dp-', '').replace('edit-id', 'id'); if (d[p] !== undefined) document.getElementById(k).value = d[p];
+  });
+  checkConflict();
+}
+function delDispatch(id) { if (confirm('Xóa ca này?')) { appData.dispatches = appData.dispatches.filter(x => x.id !== id); appData.timers = appData.timers.filter(x => x.id !== id); save(true); } }
+function resetForm() { ['edit-id', 'dp-ten', 'dp-ns', 'dp-icd', 'dp-tt1', 'dp-may1', 'dp-tt2', 'dp-may2'].forEach(id => document.getElementById(id).value = ''); document.getElementById('conflict-box').style.display = 'none'; }
+// ==================== KHUNG 28B: VẼ MA TRẬN CA ĐIỀU PHỐI & BIỂU ĐỒ ====================
+function renderMatrixAndCharts(allDay) {
+  const fKtv = document.getElementById('flt-ktv').value;
+  const q = (document.getElementById('dp-q').value || '').toLowerCase();
+  const srt = document.getElementById('srt-dp').value;
+  let list = allDay.filter(d => (!fKtv || d.ktv === fKtv) && (!q || d.ten.toLowerCase().includes(q) || (d.may1 + d.may2 + d.tt1 + d.tt2).toLowerCase().includes(q)));
+  if (srt === 'abc') list.sort(sortABC); else list.sort((a, b) => a.gio.localeCompare(b.gio));
+  const ktvs = fKtv ? [fKtv] : appData.ktvs;
+  const allCas = appData.cas || ['Ca 1', 'Ca 2', 'Ca 3', 'Ca 4', 'Ca 5'];
+  const showCas = allCas.filter(c => list.some(d => d.ca === c));
+  const cas = showCas.length ? showCas : allCas.slice(0, 2);
+
+  let html = '<table><thead><tr><th style="width:55px">Ca</th>' + ktvs.map(k => '<th>' + escHtml(k) + '</th>').join('') + '</tr></thead><tbody>';
+  cas.forEach(ca => {
+    html += '<tr><td style="font-weight:700;color:#f59e0b;text-align:center">' + escHtml(ca) + '</td>';
+    ktvs.forEach(ktv => {
+      html += '<td>' + list.filter(d => d.ca === ca && d.ktv === ktv).map(d => {
+        const hasTT2 = !!(d.tt2 && d.tt2.trim());
+        const sc = getTimeline(d.gio, hasTT2), sk = 'dp_' + d.id;
+        const dupList = findScheduleConflicts(d, allDay);
+        const dup = dupList.length > 0;
+        let card = '<div class="slot ' + (seenMap[sk] ? 'seen' : '') + '" style="' + (dup ? 'border-left:4px solid #ef4444;background:rgba(239,68,68,.12)' : '') + '">';
+        card += '<b>' + escHtml(d.ten) + '</b> ' + (d.icd ? '(' + escHtml(d.icd) + ')' : '') + ' ' + (dup ? '<span title="' + escHtml(dupList.join(' | ')) + '" style="color:#ef4444;font-size:10px;font-weight:700;cursor:help">[TRÙNG]</span>' : '') + '<br>';
+        card += '<span style="color:var(--sub);font-size:11px">TT1 (' + sc.t1 + '): ' + escHtml(d.tt1) + ' [' + escHtml(d.may1 || 'Không máy') + ']</span>';
+        if (hasTT2) card += '<br><span style="color:var(--sub);font-size:11px">TT2 (' + sc.t2 + '): ' + escHtml(d.tt2) + ' [' + escHtml(d.may2 || 'Không máy') + ']</span>';
+        card += '<br><span style="color:#38bdf8;font-size:11px">Nghỉ 1p → Nhận BN mới: <b>' + sc.nextStr + '</b></span>';
+        card += chkUI(sk);
+        card += '<div style="font-size:11px;margin-top:3px" class="no-print"><a href="javascript:quickHistorySearch(\'' + escJs(d.ten) + '\')" style="color:#c084fc">Lịch sử</a> | <a href="javascript:editDispatch(' + d.id + ')" style="color:var(--acc)">Sửa</a> | <a href="javascript:delDispatch(' + d.id + ')" style="color:#f43f5e">Xóa</a></div></div>';
+        return card;
+      }).join('') + '</td>';
+    });
+    html += '</tr>';
+  });
+  document.getElementById('matrix-table').innerHTML = html + '</tbody></table>';
+
+  const kStats = appData.ktvs.map(k => ({ name: k, c: allDay.filter(d => d.ktv === k).reduce((s, d) => s + 1 + ((d.tt2 && d.tt2.trim()) ? 1 : 0), 0) }));
+  document.getElementById('ktv-cards').innerHTML = kStats.map(k => '<div class="box" style="margin:0;padding:10px"><small style="color:var(--sub)">' + escHtml(k.name) + '</small><div style="font-size:17px;font-weight:700">' + k.c + ' thủ thuật</div></div>').join('');
+  const tot = kStats.reduce((s, x) => s + x.c, 0), cols = ['#14b8a6', '#f59e0b', '#3b82f6', '#ec4899', '#8b5cf6'];
+  if (!tot) document.getElementById('chart-ktv').innerHTML = '<small>Chưa có dữ liệu</small>';
+  else {
+    let acc = 0, stops = [], leg = [];
+    kStats.forEach((x, i) => {
+      if (!x.c) return;
+      const col = cols[i % cols.length], deg = (x.c / tot) * 360;
+      stops.push(col + ' ' + acc + 'deg ' + (acc + deg) + 'deg');
+      leg.push('<div style="font-size:11px"><span style="color:' + col + '">■</span> ' + escHtml(x.name) + ': <b>' + x.c + '</b> (' + Math.round(x.c / tot * 100) + '%)</div>');
+      acc += deg;
+    });
+    document.getElementById('chart-ktv').innerHTML = '<div style="display:flex;align-items:center;gap:14px"><div style="width:75px;height:75px;border-radius:50%;background:conic-gradient(' + stops.join(',') + ')"></div><div>' + leg.join('') + '</div></div>';
+  }
+
+  const allDayWarns = Array.from(new Set(allDay.flatMap(d => findScheduleConflicts(d, allDay))));
+  const topBox = document.getElementById('top-conflict-banner');
+  if (topBox && document.getElementById('conflict-box').style.display === 'none') {
+    topBox.style.display = allDayWarns.length ? 'block' : 'none';
+    topBox.innerHTML = allDayWarns.length ? '🚨 PHÁT HIỆN CA TRÙNG TRONG NGÀY:<br>' + allDayWarns.map(w => escHtml(w)).join('<br>') : '';
+  }
+
+  const mStats = appData.mays.map(m => ({ name: m, c: allDay.filter(d => d.may1 === m || (d.tt2 && d.may2 === m)).length }));
+  const maxM = Math.max.apply(null, mStats.map(x => x.c).concat([1]));
+  document.getElementById('chart-may').innerHTML = mStats.map(m => '<div style="margin-bottom:5px;font-size:11px"><div style="display:flex;justify-content:space-between"><span>' + escHtml(m.name) + '</span><b>' + m.c + ' lượt</b></div><div style="background:var(--bd);height:5px;border-radius:3px"><div style="background:#f59e0b;width:' + Math.round(m.c / maxM * 100) + '%;height:100%"></div></div></div>').join('');
+}
+// ==================== KHUNG 29: ĐẾM GIỜ CA TẬP & MÀN HÌNH TV ====================
+setInterval(() => {
+  let chg = false;
+  appData.timers.forEach(t => {
+    if (!t.paused && t.rem > 0) { t.rem--; chg = true; if (t.rem === 0 && t.step < STEPS.length - 1) { t.step++; t.rem = STEPS[t.step].sec; } }
+  });
+  if (chg) { localStorage.setItem('phcn24_max', JSON.stringify(appData)); renderTimersAndTV(); }
+}, 1000);
+function ctrlTimer(id, act) {
+  const t = appData.timers.find(x => x.id === id); if (!t) return;
+  if (act === 'pause') t.paused = !t.paused;
+  if (act === 'next' && t.step < STEPS.length - 1) { t.step++; t.rem = STEPS[t.step].sec; t.paused = false; }
+  if (act === 'reset') { t.step = 0; t.rem = STEPS[0].sec; t.paused = false; }
+  if (act === 'done') appData.timers = appData.timers.filter(x => x.id !== id);
+  save();
+}
+function fmt(s) { return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); }
+function openTV() { document.getElementById('tv-screen').style.display = 'flex'; renderTimersAndTV(); }
+function closeTV() { document.getElementById('tv-screen').style.display = 'none'; }
+function setTVMode(m) { tvMode = m; renderTimersAndTV(); }
+function zoomTV(d) { tvZoom = Math.min(1.6, Math.max(0.7, +(tvZoom + d).toFixed(1))); document.getElementById('tv-content').style.transform = 'scale(' + tvZoom + ')'; }
+function renderTimersAndTV() {
+  document.getElementById('tb-timers').innerHTML = appData.timers.map(t => {
+    const st = STEPS[t.step];
+    return '<tr><td><b>' + escHtml(t.ten) + '</b></td><td>' + escHtml(t.ktv) + '</td><td>' + escHtml(t.info) + '</td>' +
+      '<td><span style="background:' + st.col + ';color:#fff;padding:3px 8px;border-radius:10px;font-weight:700">' + st.name + '</span> <b>' + fmt(t.rem) + '</b></td>' +
+      '<td class="no-print"><button class="btn b-gray" onclick="ctrlTimer(' + t.id + ',\'pause\')">' + (t.paused ? 'Tiếp' : 'Dừng') + '</button> <button class="btn b-blue" onclick="ctrlTimer(' + t.id + ',\'next\')">Bước tiếp</button> <button class="btn b-red" onclick="ctrlTimer(' + t.id + ',\'done\')">Xong</button></td></tr>';
+  }).join('') || '<tr><td colspan="5" style="text-align:center">Không có ca đang chạy</td></tr>';
+  const box = document.getElementById('tv-content');
+  if (tvMode === 'timer') {
+    box.innerHTML = '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px">' + (appData.timers.map(t => {
+      const st = STEPS[t.step];
+      return '<div style="background:#1e293b;border:2px solid ' + st.col + ';border-radius:10px;padding:14px">' +
+        '<div style="display:flex;justify-content:space-between"><b>' + escHtml(t.ten) + '</b><span>' + escHtml(t.ktv) + '</span></div>' +
+        '<div style="font-size:12px;color:#94a3b8;margin:6px 0">' + escHtml(t.info) + '</div>' +
+        '<div style="background:' + st.col + ';padding:8px;border-radius:6px;text-align:center;font-size:18px;font-weight:700">' + st.name + ' - ' + fmt(t.rem) + '</div>' +
+        '<div style="display:flex;gap:6px;margin-top:10px;justify-content:center">' +
+          '<button class="btn b-gray" onclick="ctrlTimer(' + t.id + ',\'pause\')">' + (t.paused ? '▶ Chạy' : '⏸ Dừng') + '</button>' +
+          '<button class="btn b-blue" onclick="ctrlTimer(' + t.id + ',\'next\')">⏭ Tiếp</button>' +
+          '<button class="btn b-org" onclick="ctrlTimer(' + t.id + ',\'reset\')">🔄 Lại</button>' +
+          '<button class="btn b-green" onclick="ctrlTimer(' + t.id + ',\'done\')">✅ Nhận BN mới</button>' +
+        '</div></div>';
+    }).join('') || '<p>Không có ca tập nào đang chạy</p>') + '</div>';
+  } else {
+    const wkDates = getWeekDates(document.getElementById('sched-date').value), names = ['Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6'];
+    box.innerHTML = '<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:10px">' + wkDates.map((dStr, i) => {
+      const items = appData.records.map(r => { const idx = countWorkDays(r.start, dStr); return (idx >= 1 && idx <= r.days) ? '<div class="wk-card"><b>' + getPatientCode(r) + ' ' + escHtml(r.ten) + ' (' + idx + '/' + r.days + ')</b><div>' + escHtml(r.cd) + '</div></div>' : ''; }).join('');
+      return '<div style="background:#0f172a;border:1px solid #334155;border-radius:8px;padding:10px"><h4 style="margin:0 0 8px;color:#2dd4bf;text-align:center">' + names[i] + ' (' + fmtVN(dStr).slice(0, 5) + ')</h4>' + (items || '<small style="color:#64748b">Trống</small>') + '</div>';
+    }).join('') + '</div>';
+  }
+}
+// ==================== KHUNG 30: NHẮC TÁI KHÁM & BÁO CÁO THỐNG KÊ ====================
+function addCustomRevisit() {
+  const ten = document.getElementById('rv-ten').value.trim().toUpperCase(), ngay = document.getElementById('rv-ngay').value;
+  if (!ten || !ngay) return alert('Nhập Tên BN và Ngày tái khám!');
+  appData.customRevisits = appData.customRevisits || [];
+  appData.customRevisits.unshift({ id: Date.now(), ten: ten, sdt: document.getElementById('rv-sdt').value.trim(), ngay: ngay, note: document.getElementById('rv-note').value.trim() });
+  ['rv-ten', 'rv-sdt', 'rv-ngay', 'rv-note'].forEach(id => document.getElementById(id).value = '');
+  save(true);
+}
+function delCustomRevisit(id) { appData.customRevisits = (appData.customRevisits || []).filter(x => x.id !== id); save(true); }
+
+function checkReminders() {
+  const today = toLocalISO(new Date());
+  let all = [];
+  appData.records.forEach(r => { if (r.revisit) all.push({ type: 'rec', id: r.id, ten: r.ten, sdt: r.sdt || '', ngay: r.revisit, note: r.cd }); });
+  (appData.customRevisits || []).forEach(c => { all.push({ type: 'cus', id: c.id, ten: c.ten, sdt: c.sdt || '', ngay: c.ngay, note: c.note }); });
+  all.sort((a, b) => a.ngay.localeCompare(b.ngay));
+  let warns = [], urgent = 0;
+  document.getElementById('tb-revisit-all').innerHTML = all.map(item => {
+    const diff = Math.ceil((parseLocal(item.ngay) - parseLocal(today)) / 86400000);
+    const rk = 'rv_' + item.type + '_' + item.id;
+    let st = '<span style="color:#16a34a;font-weight:700">Còn ' + diff + ' ngày</span>';
+    if (diff < 0) {
+      st = '<span style="background:#be123c;color:#fff;padding:3px 7px;border-radius:6px;font-weight:700">🚨 TRỄ ' + Math.abs(diff) + ' NGÀY</span>';
+      if (!seenMap[rk]) { warns.push(item.ten + ' (Trễ ' + Math.abs(diff) + 'd)'); urgent++; }
+    } else if (diff === 0) {
+      st = '<span style="background:#ea580c;color:#fff;padding:3px 7px;border-radius:6px;font-weight:700">⚠️ HÔM NAY</span>';
+      if (!seenMap[rk]) { warns.push(item.ten + ' (Hôm nay)'); urgent++; }
+    } else if (diff <= 2) {
+      st = '<span style="background:#eab308;color:#000;padding:3px 7px;border-radius:6px;font-weight:700">⏳ Còn ' + diff + ' ngày</span>';
+      if (!seenMap[rk]) { warns.push(item.ten + ' (Còn ' + diff + 'd)'); urgent++; }
+    }
+    const btn = item.type === 'rec' ? '<button class="btn b-yel" onclick="editRecord(' + item.id + ')">Sửa ngày</button>' : '<button class="btn b-red" onclick="delCustomRevisit(' + item.id + ')">Xóa</button>';
+    return '<tr class="' + (seenMap[rk] ? 'seen' : '') + '"><td class="no-print">' + chkUI(rk) + '</td><td><b>' + escHtml(item.ten) + '</b><div style="font-size:11px;color:var(--sub)">' + escHtml(item.note || '') + '</div></td><td>' + escHtml(item.sdt) + '</td><td>' + (item.type === 'rec' ? 'Hồ sơ BN' : 'Lịch riêng') + '</td><td><b>' + fmtVN(item.ngay) + '</b></td><td>' + st + '</td><td class="no-print">' + btn + '</td></tr>';
+  }).join('') || '<tr><td colspan="7" style="text-align:center">Chưa có lịch tái khám</td></tr>';
+  document.getElementById('badge-revisit').innerText = urgent;
+  const bn = document.getElementById('remind-banner');
+  if (warns.length) { bn.style.display = 'block'; bn.innerHTML = '🚨 <b>CẢNH BÁO TÁI KHÁM (' + urgent + '):</b> ' + escHtml(warns.join(' | ')); }
+  else bn.style.display = 'none';
+}
+
+function setStatMode(m) {
+  stMode = m;
+  document.getElementById('st-wk').className = m === 'week' ? 'btn b-teal' : 'btn b-gray';
+  document.getElementById('st-mo').className = m === 'month' ? 'btn b-teal' : 'btn b-gray';
+  renderStats();
+}
+function renderStats() {
+  const dStr = document.getElementById('st-date').value || document.getElementById('filter-date').value;
+  let sub = [];
+  if (stMode === 'week') {
+    const wk = getWeekDates(dStr);
+    document.getElementById('st-title').innerText = '📊 THỐNG KÊ TUẦN (' + fmtVN(wk[0]) + ' — ' + fmtVN(wk[4]) + ')';
+    sub = appData.dispatches.filter(d => d.date >= wk[0] && d.date <= wk[4]);
+  } else {
+    const ym = dStr.slice(0, 7);
+    document.getElementById('st-title').innerText = '📊 THỐNG KÊ THÁNG ' + ym.split('-').reverse().join('/');
+    sub = appData.dispatches.filter(d => d.date && d.date.startsWith(ym));
+  }
+  const kRows = appData.ktvs.map(k => {
+    const arr = sub.filter(d => d.ktv === k);
+    return { n: k, ca: arr.length, tt: arr.reduce((s, d) => s + 1 + ((d.tt2 && d.tt2.trim()) ? 1 : 0), 0) };
+  });
+  const totTT = kRows.reduce((s, x) => s + x.tt, 0);
+  document.getElementById('tb-st-ktv').innerHTML = kRows.map(x => '<tr><td><b>' + escHtml(x.n) + '</b></td><td>' + x.ca + ' ca</td><td><b style="color:#2dd4bf">' + x.tt + '</b></td><td>' + (totTT ? Math.round(x.tt / totTT * 100) : 0) + '%</td></tr>').join('') + '<tr style="background:var(--panel)"><td><b>TỔNG CỘNG</b></td><td><b>' + sub.length + ' ca</b></td><td><b>' + totTT + '</b></td><td><b>100%</b></td></tr>';
+
+  const mRows = appData.mays.map(m => ({ n: m, c: sub.filter(d => d.may1 === m || (d.tt2 && d.may2 === m)).length }));
+  const totM = mRows.reduce((s, x) => s + x.c, 0);
+  document.getElementById('tb-st-may').innerHTML = mRows.map(x => '<tr><td><b>' + escHtml(x.n) + '</b></td><td><b style="color:#f59e0b">' + x.c + ' lượt</b></td><td>' + (totM ? Math.round(x.c / totM * 100) : 0) + '%</td></tr>').join('') + '<tr style="background:var(--panel)"><td><b>TỔNG LƯỢT MÁY</b></td><td><b>' + totM + ' lượt</b></td><td><b>100%</b></td></tr>';
+
+  const icdMap = {};
+  sub.forEach(d => { const k = (d.icd || 'CHƯA PHÂN LOẠI').trim().toUpperCase(); icdMap[k] = (icdMap[k] || 0) + 1; });
+  const iRows = Object.entries(icdMap).map(([n, c]) => ({ n: n, c: c })).sort((a, b) => b.c - a.c);
+  document.getElementById('tb-st-icd').innerHTML = iRows.map(x => '<tr><td><b>' + escHtml(x.n) + '</b></td><td><b style="color:#38bdf8">' + x.c + ' lượt</b></td><td>' + (sub.length ? Math.round(x.c / sub.length * 100) : 0) + '%</td></tr>').join('') || '<tr><td colspan="3" style="text-align:center">Chưa có dữ liệu</td></tr>';
+}
+
+// ==================== KHUNG 31: DANH MỤC, XUẤT EXCEL & RENDERALL ====================
+function addCfg(key, inpId) {
+  const v = document.getElementById(inpId).value.trim().replace(/\s+/g, ' ');
+  if (!v) return;
+  appData[key].push(key === 'ktvs' || key === 'mays' ? v.toUpperCase() : v);
+  document.getElementById(inpId).value = '';
+  save(true);
+}
+function editCfg(key, idx) {
+  const nv = prompt('Chỉnh sửa nội dung:', appData[key][idx]);
+  if (nv && nv.trim()) {
+    const clean = nv.trim().replace(/\s+/g, ' ');
+    appData[key][idx] = (key === 'ktvs' || key === 'mays') ? clean.toUpperCase() : clean;
+    save(true);
+  }
+}
+function delCfg(key, idx) { if (confirm('Xóa mục này?')) { appData[key].splice(idx, 1); save(true); } }
+function pickTag(inpId, val) { const inp = document.getElementById(inpId); inp.value = inp.value ? inp.value + ', ' + val : val; }
+function switchTab(idx, btn) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  if (btn) btn.classList.add('active'); else document.querySelectorAll('.tab')[idx].classList.add('active');
+  document.getElementById('tab-' + idx).classList.add('active');
+}
+function exportDailyExcel() {
+  const dStr = document.getElementById('filter-date').value;
+  const list = appData.dispatches.filter(d => d.date === dStr);
+  if (!list.length) return alert('Ngày ' + fmtVN(dStr) + ' chưa có dữ liệu điều phối!');
+  let csv = '\uFEFFTên Bệnh Nhân,Năm Sinh,Chẩn Đoán ICD,KTV,Thủ Thuật,Ghi Chú Xem\n';
+  list.forEach(d => {
+    const tt = (d.tt2 && d.tt2.trim()) ? d.tt1 + ' (' + (d.may1 || 'Không máy') + ') + ' + d.tt2 + ' (' + (d.may2 || 'Không máy') + ')' : d.tt1 + ' (' + (d.may1 || 'Không máy') + ')';
+    csv += [d.ten, d.ns, d.icd, d.ktv, tt, noteMap['dp_' + d.id] || ''].map(v => '"' + (v || '').replace(/"/g, '""') + '"').join(',') + '\n';
+  });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+  a.download = 'DanhSach_PHCN_' + dStr + '.csv';
+  a.click();
+}
+function renderCfgList(key) {
+  const box = document.getElementById('cfg-' + key);
+  box.innerHTML = '';
+  appData[key].forEach((v, i) => {
+    const row = document.createElement('div');
+    row.style.cssText = 'display:flex;justify-content:space-between;align-items:center;padding:4px 0;border-bottom:1px solid var(--bd);font-size:12px';
+    const sp = document.createElement('span'); sp.textContent = v;
+    const grp = document.createElement('div'); grp.style.cssText = 'display:flex;gap:4px';
+    const b1 = document.createElement('button'); b1.className = 'btn b-yel'; b1.style.padding = '2px 6px'; b1.textContent = 'Sửa'; b1.onclick = () => editCfg(key, i);
+    const b2 = document.createElement('button'); b2.className = 'btn b-red'; b2.style.padding = '2px 6px'; b2.textContent = 'Xóa'; b2.onclick = () => delCfg(key, i);
+    grp.append(b1, b2); row.append(sp, grp); box.appendChild(row);
+  });
+}
+function renderAll() {
+  const dStr = document.getElementById('filter-date').value;
+  const list = appData.dispatches.filter(d => d.date === dStr);
+  appData.cas = appData.cas || ['Ca 1', 'Ca 2', 'Ca 3', 'Ca 4', 'Ca 5'];
+  document.getElementById('ca-cnt').innerText = appData.cas.length;
+
+  const curCa = document.getElementById('dp-ca').value;
+  document.getElementById('dp-ca').innerHTML = appData.cas.map(c => '<option value="' + escHtml(c) + '">' + escHtml(c) + '</option>').join('');
+  if (curCa && appData.cas.includes(curCa)) document.getElementById('dp-ca').value = curCa;
+
+  const curFltKtv = document.getElementById('flt-ktv').value;
+  document.getElementById('flt-ktv').innerHTML = '<option value="">-- Tất cả KTV --</option>' + appData.ktvs.map(k => '<option value="' + escHtml(k) + '">' + escHtml(k) + '</option>').join('');
+  document.getElementById('flt-ktv').value = curFltKtv;
+
+  const prevKtv = document.getElementById('dp-ktv').value;
+  const prevMay1 = document.getElementById('dp-may1').value;
+  const prevMay2 = document.getElementById('dp-may2').value;
+
+  document.getElementById('dp-ktv').innerHTML = appData.ktvs.map(k => '<option value="' + escHtml(k) + '">' + escHtml(k) + '</option>').join('');
+  const mOpts = '<option value="">-- Không dùng máy --</option>' + appData.mays.map(m => '<option value="' + escHtml(m) + '">' + escHtml(m) + '</option>').join('');
+  document.getElementById('dp-may1').innerHTML = mOpts;
+  document.getElementById('dp-may2').innerHTML = mOpts;
+
+  if (prevKtv && appData.ktvs.includes(prevKtv)) document.getElementById('dp-ktv').value = prevKtv;
+  if (prevMay1 && appData.mays.includes(prevMay1)) document.getElementById('dp-may1').value = prevMay1;
+  if (prevMay2 && appData.mays.includes(prevMay2)) document.getElementById('dp-may2').value = prevMay2;
+
+  document.getElementById('dl-patients').innerHTML = Array.from(new Set(appData.records.map(r => r.ten))).map(t => '<option value="' + escHtml(t) + '">').join('');
+  document.getElementById('tags-tt').innerHTML = appData.tts.map(x => '<span class="chip" onclick="pickTag(\'hs-tt\',\'' + escJs(x) + '\')">+ ' + escHtml(x) + '</span>').join('');
+  document.getElementById('tags-bt').innerHTML = appData.bts.map(x => { const n = x.name || x; return '<span class="chip" onclick="pickTag(\'hs-bt\',\'' + escJs(n) + '\')">+ ' + escHtml(n) + '</span>'; }).join('');
+  document.getElementById('tags-note').innerHTML = appData.notes.map(x => '<span class="chip" onclick="pickTag(\'hs-note\',\'' + escJs(x) + '\')">+ ' + escHtml(x) + '</span>').join('');
+  ['tts', 'notes', 'ktvs', 'mays'].forEach(renderCfgList);
+  renderBtDesigns(); renderMatrixAndCharts(list); renderSchedule(); renderRecords(); renderTimersAndTV(); checkReminders(); renderStats();
+}
+
+// ==================== KHUNG 32: MÃ HÓA SYNC AES-GCM & KHỞI CHẠY ====================
+async function getKey(pass, salt) {
+  const km = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: salt, iterations: 100000, hash: 'SHA-256' }, km, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+}
+async function exportSync() {
+  const pass = prompt('Đặt mật khẩu mã hóa tệp Sync:'); if (!pass) return;
+  const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+  const key = await getKey(pass, salt);
+  const enc = await crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, key, new TextEncoder().encode(JSON.stringify(appData)));
+  const out = JSON.stringify({ s: Array.from(salt), i: Array.from(iv), c: Array.from(new Uint8Array(enc)) });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([out]));
+  a.download = 'PHCN30G_Max_Pro.enc';
+  a.click();
+}
+async function importSync(e) {
+  const file = e.target.files[0]; if (!file) return;
+  const pass = prompt('Nhập mật khẩu giải mã tệp Sync:'); if (!pass) return;
+  try {
+    const obj = JSON.parse(await file.text());
+    const key = await getKey(pass, new Uint8Array(obj.s));
+    const dec = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: new Uint8Array(obj.i) }, key, new Uint8Array(obj.c));
+    appData = JSON.parse(new TextDecoder().decode(dec));
+    applyCustomLogo();
+    save(true);
+    alert('Khôi phục dữ liệu thành công!');
+  } catch (err) { alert('Sai mật khẩu hoặc tệp lỗi!'); }
+}
+window.onload = () => {
+  const today = toLocalISO(new Date());
+  document.getElementById('filter-date').value = today;
+  document.getElementById('sched-date').value = today;
+  document.getElementById('st-date').value = today;
+  document.getElementById('hs-start').value = today;
+  document.getElementById('hs-pcode').value = getNextPatientCode();
+  calcRevisitPreview();
+  document.getElementById('btn-cloud').innerText = 'Cloud: ' + (appData.cloud ? 'Bật' : 'Tắt');
+  if (appData.bg) document.body.style.backgroundImage = 'url(' + appData.bg + ')';
+  applyCustomLogo();
+  document.body.classList.toggle('dark', appData.dark);
+  if (sessionStorage.getItem('ok') !== '1') document.getElementById('pin-screen').style.display = 'flex';
+  renderAll();
+  if (window.innerWidth < 1024) fitScreen();
+  if (appData.cloud && typeof google !== 'undefined' && google.script) cloudSync('pull', true);
+};
+</script>
+</body>
+</html>
