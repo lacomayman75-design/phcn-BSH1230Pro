@@ -62,9 +62,17 @@ body.hc-print .wk-card,body.hc-print .slot,body.hc-print .box{border:1.5px solid
     </div>
     <button class="btn b-blue" id="btn-rot" onclick="togglePortrait()">🔄 Xoay dọc</button>
     <button class="btn b-org" onclick="openTV()">📺 TV</button>
+
+
+
     <button class="btn b-teal" id="btn-cloud" onclick="toggleCloud()">Cloud: Bật</button>
+    <button class="btn b-yel" id="btn-gs-link" onclick="openGsModal()">🔗 Gắn Link GS</button>
     <button class="btn b-green" onclick="cloudSync('push')">☁️ Đẩy</button>
     <button class="btn b-blue" onclick="cloudSync('pull')">⬇️ Tải</button>
+
+
+
+
     <button class="btn b-blue" onclick="exportSync()">Xuất Sync</button>
     <button class="btn b-org" onclick="document.getElementById('imp-file').click()">Nhập Sync</button>
     <button class="btn b-gray" onclick="refreshApp()">🔄</button>
@@ -288,12 +296,31 @@ body.hc-print .wk-card,body.hc-print .slot,body.hc-print .box{border:1.5px solid
   <div class="panel" id="tab-6">
     <div class="box">
       <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px" class="no-print">
-        <div style="display:flex;gap:6px;align-items:center">
+        
+
+
+
+
+        <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">
           <button class="btn b-teal" id="st-wk" onclick="setStatMode('week')">Theo Tuần</button>
           <button class="btn b-gray" id="st-mo" onclick="setStatMode('month')">Theo Tháng</button>
+          <button class="btn b-gray" id="st-rg" onclick="setStatMode('range')">📅 Khoảng TG</button>
           <input type="date" id="st-date" style="width:auto;margin:0" onchange="renderStats()">
+          <span id="st-range-box" style="display:none;align-items:center;gap:4px;font-size:12px">
+            Từ: <input type="date" id="st-from" style="width:auto;margin:0" onchange="renderStats()">
+            Đến: <input type="date" id="st-to" style="width:auto;margin:0" onchange="renderStats()">
+          </span>
         </div>
-        <button class="btn b-teal" onclick="window.print()">🖨️ In Thống Kê</button>
+        <div style="display:flex;flex-wrap:wrap;gap:6px">
+          <button class="btn b-green" onclick="exportICDExcel('patients')">📥 Excel BN theo ICD</button>
+          <button class="btn b-blue" onclick="exportICDExcel('procedures')">📥 Excel Thủ Thuật theo ICD</button>
+          <button class="btn b-teal" onclick="window.print()">🖨️ In Thống Kê</button>
+        </div>
+
+
+
+
+
       </div>
       <h4 id="st-title" style="margin:0 0 12px;color:var(--acc)">📊 BÁO CÁO THỐNG KÊ THỦ THUẬT</h4>
       <div class="split-2" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px">
@@ -319,7 +346,10 @@ body.hc-print .wk-card,body.hc-print .slot,body.hc-print .box{border:1.5px solid
   <span>Lưu hành nội bộ. Bản quyền thuộc <b>BSHien</b></span>
   <div class="bsh-logo-badge" onclick="document.getElementById('logo-file').click()" title="Logo BSH (Bấm để đổi ảnh logo riêng)">
     <div id="bsh-logo-slot" style="display:flex;align-items:center">
+     
       <svg viewBox="0 0 100 100" xmlns="http://w3.org">
+
+
         <circle cx="50" cy="50" r="46" fill="#fff" stroke="#0f172a" stroke-width="2.5" stroke-dasharray="4 2"/>
         <circle cx="50" cy="50" r="39" fill="none" stroke="#0f172a" stroke-width="1.5"/>
         <circle cx="50" cy="50" r="33" fill="none" stroke="#0f172a" stroke-width="2" stroke-dasharray="3 2"/>
@@ -337,13 +367,25 @@ body.hc-print .wk-card,body.hc-print .slot,body.hc-print .box{border:1.5px solid
 <div class="overlay" id="tv-screen">
   <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;border-bottom:1px solid #334155;padding-bottom:10px;gap:8px">
     <h3 style="margin:0;color:#2dd4bf">📺 BẢNG CHIẾU TV PHÒNG PHCN</h3>
-    <div style="display:flex;gap:8px">
-      <button class="btn b-teal" onclick="setTVMode('timer')">⏱️ Đếm Giờ Ca</button>
-      <button class="btn b-blue" onclick="setTVMode('week')">📅 Lịch Tuần (T2-T6)</button>
+   
+
+
+    <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">
+      <input type="date" id="tv-date" style="width:auto;margin:0;padding:4px 6px;background:#1e293b;color:#fff;border:1px solid #334155" onchange="syncDate(this.value)">
+      <button class="btn b-teal" id="tv-btn-timer" onclick="setTVMode('timer')">⏱️ Đếm Giờ Ca</button>
+      <button class="btn b-gray" id="tv-btn-active" onclick="setTVMode('active')">📋 Tổng BN Tập Ngày</button>
+      <button class="btn b-gray" id="tv-btn-new" onclick="setTVMode('new')">🆕 BN Mới Khám Ngày</button>
+      <button class="btn b-gray" id="tv-btn-week" onclick="setTVMode('week')">📅 Lịch Tuần (T2-T6)</button>
+      <button class="btn b-green" onclick="printTVList()">🖨️ In DS TV</button>
       <button class="btn b-gray" onclick="zoomTV(-0.1)">🔍-</button>
       <button class="btn b-gray" onclick="zoomTV(0.1)">🔍+</button>
       <button class="btn b-red" onclick="closeTV()">✖ Đóng</button>
     </div>
+
+
+
+
+
   </div>
   <div id="tv-content" style="margin-top:12px;transform-origin:top center"></div>
 </div>
@@ -380,10 +422,48 @@ body.hc-print .wk-card,body.hc-print .slot,body.hc-print .box{border:1.5px solid
       <input id="hist-q" placeholder="🔍 Nhập mã BN001, họ tên, SĐT hoặc chẩn đoán để tra cứu toàn bộ lịch sử..." style="flex:1;margin:0" oninput="renderHistoryModal()">
       <button class="btn b-gray" onclick="document.getElementById('hist-q').value='';renderHistoryModal()">Xem tất cả</button>
     </div>
-    <div id="hist-body"></div>
+
+
+
+       <div id="hist-body"></div>
+  </div>
+</div>
+<!-- ==================== KHUNG 16B: CỬA SỔ GẮN LINK GOOGLE APPS SCRIPT ==================== -->
+<div class="overlay" id="gs-modal" style="justify-content:center;align-items:center;background:rgba(15,23,42,.85)">
+  <div style="background:#1e293b;border:1px solid #334155;padding:22px;border-radius:12px;width:95%;max-width:520px;color:#f1f5f9">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <h3 style="margin:0;color:#2dd4bf">🔗 KẾT NỐI GOOGLE SHEET APPS SCRIPT</h3>
+      <button class="btn b-gray" onclick="closeGsModal()">✖</button>
+    </div>
+    <p style="font-size:12px;color:#94a3b8;margin:0 0 10px;line-height:1.4">
+      Dán đường link <b>Ứng dụng web (Web App URL)</b> từ Google Apps Script vào ô bên dưới (có dạng <code>https://google.com</code>):
+    
+
+
+
+
+
+<p style="font-size:12px;color:#94a3b8;margin:0 0 10px;line-height:1.4">
+  Dán đường link <b>Ứng dụng web (Web App URL)</b> từ Google Apps Script vào ô bên dưới (kết thúc bằng <code>/exec</code>):
+</p>
+<input id="gs-url-input" placeholder="Dán link Web App Google Apps Script (.../exec) vào đây..." style="background:#0f172a;color:#fff;border:1px solid #2dd4bf;padding:10px;font-size:13px">
+
+
+
+
+    <div id="gs-test-msg" style="font-size:12px;margin-top:8px;min-height:18px;color:#fde047"></div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px">
+      <button class="btn b-teal" style="flex:1;padding:9px" onclick="saveGsUrl(false)">💾 Lưu Link</button>
+      <button class="btn b-green" style="flex:1;padding:9px" onclick="saveGsUrl(true)">☁️ Lưu & Đẩy Dữ Liệu Lên Sheet</button>
+      <button class="btn b-red" onclick="clearGsUrl()">Xóa Link</button>
+    </div>
   </div>
 </div>
 <!-- ==================== KHUNG 17: SCRIPT - HẰNG SỐ & DỮ LIỆU CHÍNH ==================== -->
+
+
+
+
 <script>
 const STEPS = [
   { name: 'Thủ thuật 1 (20p)', sec: 1200, col: '#16a34a' }, { name: 'Nghỉ giữa (5p)', sec: 300, col: '#eab308' },
@@ -393,9 +473,18 @@ const STEPS = [
 
 
 
+const GS_PREFIX = 'https://' + 'https://google.com';
+const DEFAULT_GS_URL = "";
+
+
+
 const DEFAULT_DATA = {
-  pin: '1234', dark: true, cloud: true, bg: '', logo: '', lastSync: '',
+  pin: '1234', dark: true, cloud: true, cloudUrl: DEFAULT_GS_URL, bg: '', logo: '', lastSync: '',
   cas: ['Ca 1', 'Ca 2', 'Ca 3', 'Ca 4', 'Ca 5'],
+
+
+
+
   ktvs: ['KTV VŨ', 'KTV THẢO', 'KTV ANH', 'KTV HƯNG'],
   mays: ['ĐIỆN XUNG 1', 'SÓNG NGẮN', 'HỒNG NGOẠI 1', 'SIÊU ÂM 1', 'TẬP XE ĐẠP 1', 'KÉO GIÃN CS CỔ - LƯNG 1'],
   tts: ['Điện xung giảm đau', 'Siêu âm điều trị', 'Sóng ngắn trị liệu', 'Kéo giãn cột sống'],
@@ -479,11 +568,75 @@ function printHighContrast() {
   setTimeout(() => { window.print(); document.body.classList.remove('hc-print'); }, 150);
 }
 
+
+
+
+
+
 // ==================== KHUNG 21: LƯU TRỮ DỮ LIỆU & NÉN ẢNH ====================
+function getGsUrl() {
+  return (appData.cloudUrl || localStorage.getItem('phcn24_gs_url') || DEFAULT_GS_URL || '').trim();
+}
+function updateGsButtonUI() {
+  const btn = document.getElementById('btn-gs-link');
+  if (!btn) return;
+  if (getGsUrl()) { btn.className = 'btn b-green'; btn.innerText = '✅ Đã gắn GS'; }
+  else { btn.className = 'btn b-yel'; btn.innerText = '🔗 Gắn Link GS'; }
+}
+function openGsModal() {
+  document.getElementById('gs-url-input').value = getGsUrl();
+  document.getElementById('gs-test-msg').innerText = getGsUrl()
+    ? 'Đang dùng link đã lưu. Bạn có thể dán link mới để thay thế.'
+    : 'Chưa có link Google Apps Script nào được gắn.';
+  document.getElementById('gs-modal').style.display = 'flex';
+}
+function closeGsModal() { document.getElementById('gs-modal').style.display = 'none'; }
+
+async function saveGsUrl(pushNow) {
+  const val = document.getElementById('gs-url-input').value.trim();
+  const msg = document.getElementById('gs-test-msg');
+  if (!val) { msg.innerText = '⚠️ Vui lòng dán đường link Google Apps Script vào ô trên!'; return; }
+
+
+   if (!val.startsWith('https://') || !val.endsWith('/exec')) {
+    msg.innerText = '⚠️ Link phải bắt đầu bằng https:// và kết thúc bằng /exec';
+    return;
+  }
+
+
+
+
+  appData.cloudUrl = val;
+  appData.cloud = true;
+  localStorage.setItem('phcn24_gs_url', val);
+  document.getElementById('btn-cloud').innerText = 'Cloud: Bật';
+  updateGsButtonUI();
+  save();
+  if (pushNow) {
+    msg.innerText = '⏳ Đang kiểm tra kết nối và đẩy dữ liệu lên Google Sheet...';
+    await cloudSync('push', false);
+    closeGsModal();
+  } else {
+    setStatus('✅ Đã gắn link GS sẵn sàng đồng bộ');
+    closeGsModal();
+  }
+}
+
+function clearGsUrl() {
+  if (!confirm('Xóa đường link Google Sheet lưu trên máy này?')) return;
+  appData.cloudUrl = '';
+  localStorage.removeItem('phcn24_gs_url');
+  document.getElementById('gs-url-input').value = '';
+  updateGsButtonUI();
+  save();
+  setStatus(DEFAULT_GS_URL ? 'Đang dùng link mặc định hệ thống' : '⚠️ Đã gỡ link Google Sheet');
+  closeGsModal();
+}
+
 function save(autoPush = false) {
   try {
     localStorage.setItem('phcn24_max', JSON.stringify(appData));
-    if (autoPush && appData.cloud && typeof google !== 'undefined' && google.script) cloudSync('push', true);
+    if (autoPush && appData.cloud && getGsUrl()) cloudSync('push', true);
   } catch (e) {
     alert('⚠️ Bộ nhớ trình duyệt đầy! Hãy xóa bớt ảnh hoặc bấm Xuất Sync để sao lưu.');
   }
@@ -512,46 +665,63 @@ function toggleCloud() {
   setStatus(appData.cloud ? 'Cloud: Đã bật sẵn sàng' : 'Cloud: Đang tắt (Chạy Offline)');
   save();
 }
-function cloudSync(mode, silent = false) {
+async function cloudSync(mode, silent = false) {
   if (!appData.cloud) return !silent && alert('Chế độ Cloud đang Tắt! Hãy bấm "Cloud: Bật" trước.');
-  if (typeof google === 'undefined' || !google.script) {
-    setStatus('Offline cục bộ (Dùng Xuất/Nhập Sync)');
-    return !silent && alert('Bạn đang chạy file Offline trên máy tính.\nĐể đẩy lên Cloud, hãy mở ứng dụng qua link Google Apps Script hoặc dùng nút "Xuất Sync"!');
+  const url = getGsUrl();
+  if (!url) {
+    setStatus('⚠️ Bấm nút "🔗 Gắn Link GS" để kết nối Google Sheet');
+    if (!silent) openGsModal();
+    return;
   }
-  setStatus(mode === 'push' ? '⏳ Đang đẩy dữ liệu lên Cloud...' : '⏳ Đang tải dữ liệu từ Cloud...');
-  if (mode === 'push') {
-    google.script.run
-      .withSuccessHandler(() => {
-        appData.lastSync = new Date().toLocaleTimeString('vi-VN');
+  setStatus(mode === 'push' ? '⏳ Đang đẩy dữ liệu lên Google Sheet...' : '⏳ Đang tải dữ liệu từ Google Sheet...');
+  try {
+    if (mode === 'push') {
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(appData)
+      });
+      const json = await res.json();
+      if (json.status === 'saved') {
+        appData.lastSync = json.updatedAt || new Date().toLocaleTimeString('vi-VN');
         localStorage.setItem('phcn24_max', JSON.stringify(appData));
-        setStatus('✅ Đã đẩy lên Cloud lúc ' + appData.lastSync);
-        if (!silent) alert('✅ Đã đẩy toàn bộ dữ liệu lên Cloud thành công!');
-      })
-      .withFailureHandler(err => { setStatus('❌ Lỗi đẩy Cloud'); if (!silent) alert('Lỗi Cloud: ' + err); })
-      .saveDataToSheet(JSON.stringify(appData));
-  } else {
-
-
-
-
-    google.script.run
-      .withSuccessHandler(res => {
-        if (res) { appData = normalizeData(JSON.parse(res)); save(); setStatus('✅ Đã tải dữ liệu mới nhất từ Cloud'); if (!silent) alert('✅ Đã đồng bộ dữ liệu từ Cloud về máy!'); }
-        else if (!silent) alert('Trên Cloud chưa có dữ liệu lưu trữ.');
-      })
-
-
-
-
-      .withFailureHandler(err => { setStatus('❌ Lỗi tải Cloud'); if (!silent) alert('Lỗi tải Cloud: ' + err); })
-      .loadDataFromSheet();
+        setStatus('✅ Đã đẩy lên Cloud lúc ' + appData.lastSync + ' (' + (json.parts || 1) + ' gói)');
+        if (!silent) alert('✅ Đã đồng bộ toàn bộ dữ liệu lên Google Sheet thành công!');
+      } else throw new Error(json.message || 'Lỗi phản hồi từ Apps Script');
+    } else {
+      const res = await fetch(url);
+      const json = await res.json();
+      if (json.status === 'ok' && json.data) {
+        const prevLogo = appData.logo;
+        const parsed = normalizeData(JSON.parse(json.data));
+        parsed.cloudUrl = url;
+        if (!parsed.logo && prevLogo) parsed.logo = prevLogo;
+        appData = parsed;
+        applyCustomLogo();
+        save();
+        updateGsButtonUI();
+        setStatus('✅ Đã tải dữ liệu mới nhất từ Google Sheet');
+        if (!silent) alert('✅ Đã tải dữ liệu mới nhất từ Cloud về máy!');
+      } else if (json.status === 'empty') {
+        setStatus('Google Sheet đang trống (Chưa có dữ liệu)');
+        if (!silent) alert('Trên Google Sheet mới chưa có dữ liệu nào. Hãy bấm "Đẩy" trước.');
+      } else throw new Error(json.message || 'Không đọc được dữ liệu');
+    }
+  } catch (err) {
+    setStatus('❌ Lỗi kết nối Google Sheet');
+    if (!silent) alert('❌ Lỗi đồng bộ Cloud: ' + err.message + '\n\nKiểm tra lại link .../exec và quyền truy cập "Bất kỳ ai (Anyone)".');
   }
 }
 function refreshApp() {
   renderAll();
-  if (appData.cloud && typeof google !== 'undefined' && google.script) cloudSync('pull', true);
+  if (appData.cloud && getGsUrl()) cloudSync('pull', true);
   else setStatus('Đã làm mới giao diện lúc ' + new Date().toLocaleTimeString('vi-VN'));
 }
+
+
+
+
+
 
 
 // ==================== KHUNG 23: PIN, HÌNH NỀN, LOGO BSH & GIAO DIỆN ====================
@@ -866,13 +1036,24 @@ function shiftWeek(days) {
   d.setDate(d.getDate() + days);
   syncDate(toLocalISO(d));
 }
+
+
+
+
+
 function syncDate(val) {
   if (!val) return;
   document.getElementById('filter-date').value = val;
   document.getElementById('sched-date').value = val;
   document.getElementById('st-date').value = val;
+  const td = document.getElementById('tv-date');
+  if (td) td.value = val;
   renderAll();
 }
+
+
+
+
 // ==================== KHUNG 27B: HIỂN THỊ LỊCH NGÀY & LỊCH TUẦN ====================
 function renderSchedule() {
   const baseDate = document.getElementById('sched-date').value;
@@ -1128,6 +1309,13 @@ function renderMatrixAndCharts(allDay) {
   const maxM = Math.max.apply(null, mStats.map(x => x.c).concat([1]));
   document.getElementById('chart-may').innerHTML = mStats.map(m => '<div style="margin-bottom:5px;font-size:11px"><div style="display:flex;justify-content:space-between"><span>' + escHtml(m.name) + '</span><b>' + m.c + ' lượt</b></div><div style="background:var(--bd);height:5px;border-radius:3px"><div style="background:#f59e0b;width:' + Math.round(m.c / maxM * 100) + '%;height:100%"></div></div></div>').join('');
 }
+
+
+
+
+
+
+
 // ==================== KHUNG 29: ĐẾM GIỜ CA TẬP & MÀN HÌNH TV ====================
 setInterval(() => {
   let chg = false;
@@ -1145,10 +1333,35 @@ function ctrlTimer(id, act) {
   save();
 }
 function fmt(s) { return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); }
-function openTV() { document.getElementById('tv-screen').style.display = 'flex'; renderTimersAndTV(); }
+function openTV() {
+  const td = document.getElementById('tv-date');
+  if (td) td.value = document.getElementById('filter-date').value || toLocalISO(new Date());
+  document.getElementById('tv-screen').style.display = 'flex';
+  renderTimersAndTV();
+}
 function closeTV() { document.getElementById('tv-screen').style.display = 'none'; }
-function setTVMode(m) { tvMode = m; renderTimersAndTV(); }
+
+
+
+function setTVMode(m) {
+  tvMode = m;
+  ['timer', 'active', 'new', 'week'].forEach(k => {
+    const b = document.getElementById('tv-btn-' + k);
+    if (b) b.className = (k === m) ? 'btn b-teal' : 'btn b-gray';
+  });
+  renderTimersAndTV();
+}
 function zoomTV(d) { tvZoom = Math.min(1.6, Math.max(0.7, +(tvZoom + d).toFixed(1))); document.getElementById('tv-content').style.transform = 'scale(' + tvZoom + ')'; }
+
+function printTVList() {
+  const content = document.getElementById('tv-content').innerHTML;
+  const w = window.open('', '_blank');
+  w.document.write('<!DOCTYPE html><html><head><meta charset="UTF-8"><title>In Danh Sách Phòng PHCN</title><style>body{font-family:system-ui,sans-serif;padding:16px;color:#000}table{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px}th,td{border:1px solid #000;padding:7px;text-align:left}th{background:#e2e8f0}.no-print,button{display:none!important}</style></head><body>' + content + '</body></html>');
+  w.document.close();
+  w.focus();
+  setTimeout(() => { w.print(); w.close(); }, 250);
+}
+
 function renderTimersAndTV() {
   document.getElementById('tb-timers').innerHTML = appData.timers.map(t => {
     const st = STEPS[t.step];
@@ -1156,7 +1369,10 @@ function renderTimersAndTV() {
       '<td><span style="background:' + st.col + ';color:#fff;padding:3px 8px;border-radius:10px;font-weight:700">' + st.name + '</span> <b>' + fmt(t.rem) + '</b></td>' +
       '<td class="no-print"><button class="btn b-gray" onclick="ctrlTimer(' + t.id + ',\'pause\')">' + (t.paused ? 'Tiếp' : 'Dừng') + '</button> <button class="btn b-blue" onclick="ctrlTimer(' + t.id + ',\'next\')">Bước tiếp</button> <button class="btn b-red" onclick="ctrlTimer(' + t.id + ',\'done\')">Xong</button></td></tr>';
   }).join('') || '<tr><td colspan="5" style="text-align:center">Không có ca đang chạy</td></tr>';
+
   const box = document.getElementById('tv-content');
+  const dStr = (document.getElementById('tv-date') && document.getElementById('tv-date').value) || document.getElementById('filter-date').value || toLocalISO(new Date());
+
   if (tvMode === 'timer') {
     box.innerHTML = '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px">' + (appData.timers.map(t => {
       const st = STEPS[t.step];
@@ -1164,21 +1380,55 @@ function renderTimersAndTV() {
         '<div style="display:flex;justify-content:space-between"><b>' + escHtml(t.ten) + '</b><span>' + escHtml(t.ktv) + '</span></div>' +
         '<div style="font-size:12px;color:#94a3b8;margin:6px 0">' + escHtml(t.info) + '</div>' +
         '<div style="background:' + st.col + ';padding:8px;border-radius:6px;text-align:center;font-size:18px;font-weight:700">' + st.name + ' - ' + fmt(t.rem) + '</div>' +
-        '<div style="display:flex;gap:6px;margin-top:10px;justify-content:center">' +
+        '<div style="display:flex;gap:6px;margin-top:10px;justify-content:center" class="no-print">' +
           '<button class="btn b-gray" onclick="ctrlTimer(' + t.id + ',\'pause\')">' + (t.paused ? '▶ Chạy' : '⏸ Dừng') + '</button>' +
           '<button class="btn b-blue" onclick="ctrlTimer(' + t.id + ',\'next\')">⏭ Tiếp</button>' +
           '<button class="btn b-org" onclick="ctrlTimer(' + t.id + ',\'reset\')">🔄 Lại</button>' +
           '<button class="btn b-green" onclick="ctrlTimer(' + t.id + ',\'done\')">✅ Nhận BN mới</button>' +
         '</div></div>';
     }).join('') || '<p>Không có ca tập nào đang chạy</p>') + '</div>';
+  } else if (tvMode === 'active') {
+    const activeToday = appData.records.map(r => {
+      const idx = countWorkDays(r.start, dStr);
+      return (idx >= 1 && idx <= r.days) ? Object.assign({}, r, { curDay: idx }) : null;
+    }).filter(Boolean).sort((a, b) => getPatientCode(a).localeCompare(getPatientCode(b)));
+
+    box.innerHTML =
+      '<div style="background:#0f766e;padding:14px 18px;border-radius:10px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center">' +
+        '<h3 style="margin:0">📋 TỔNG BỆNH NHÂN ĐANG TẬP TRONG NGÀY ' + fmtVN(dStr) + '</h3>' +
+        '<span style="font-size:26px;font-weight:800;background:#0f172a;padding:4px 14px;border-radius:8px;color:#2dd4bf">' + activeToday.length + ' BN</span>' +
+      '</div>' +
+      '<table><thead><tr><th style="width:50px">STT</th><th>Mã BN</th><th>Họ và Tên</th><th>NS</th><th>Buổi Tập</th><th>Chẩn Đoán / ICD</th><th>Thủ Thuật & Bài Tập</th></tr></thead><tbody>' +
+      (activeToday.map((p, i) => '<tr><td><b>' + (i + 1) + '</b></td><td><b style="color:#2dd4bf">' + getPatientCode(p) + '</b></td><td><b>' + escHtml(p.ten) + '</b></td><td>' + escHtml(p.tuoi || '') + '</td><td><b>' + p.curDay + '/' + p.days + '</b></td><td>' + escHtml(p.cd) + '</td><td>' + escHtml([p.tt, p.bt].filter(Boolean).join(' | ')) + '</td></tr>').join('') || '<tr><td colspan="7" style="text-align:center;padding:20px">Không có bệnh nhân nào trong lịch tập ngày ' + fmtVN(dStr) + '</td></tr>') +
+      '</tbody></table>';
+  } else if (tvMode === 'new') {
+    const newToday = appData.records.filter(r => r.start === dStr)
+      .sort((a, b) => getPatientCode(a).localeCompare(getPatientCode(b)));
+
+    box.innerHTML =
+      '<div style="background:#1d4ed8;padding:14px 18px;border-radius:10px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center">' +
+        '<h3 style="margin:0">🆕 TỔNG BỆNH NHÂN MỚI KHÁM TRONG NGÀY ' + fmtVN(dStr) + '</h3>' +
+        '<span style="font-size:26px;font-weight:800;background:#0f172a;padding:4px 14px;border-radius:8px;color:#60a5fa">' + newToday.length + ' BN</span>' +
+      '</div>' +
+      '<table><thead><tr><th style="width:50px">STT</th><th>Mã BN</th><th>Họ và Tên</th><th>NS / GT</th><th>SĐT</th><th>Chẩn Đoán / ICD</th><th>Số Ngày</th><th>Chỉ Định Điều Trị</th></tr></thead><tbody>' +
+      (newToday.map((p, i) => '<tr><td><b>' + (i + 1) + '</b></td><td><b style="color:#60a5fa">' + getPatientCode(p) + '</b></td><td><b>' + escHtml(p.ten) + '</b></td><td>' + escHtml(p.tuoi || '') + ' (' + escHtml(p.gt || '') + ')</td><td>' + escHtml(p.sdt || '') + '</td><td>' + escHtml(p.cd) + '</td><td>' + p.days + ' ngày</td><td>' + escHtml([p.tt, p.bt].filter(Boolean).join(' | ')) + '</td></tr>').join('') || '<tr><td colspan="8" style="text-align:center;padding:20px">Chưa có bệnh nhân mới khám trong ngày ' + fmtVN(dStr) + '</td></tr>') +
+      '</tbody></table>';
   } else {
-    const wkDates = getWeekDates(document.getElementById('sched-date').value), names = ['Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6'];
-    box.innerHTML = '<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:10px">' + wkDates.map((dStr, i) => {
-      const items = appData.records.map(r => { const idx = countWorkDays(r.start, dStr); return (idx >= 1 && idx <= r.days) ? '<div class="wk-card"><b>' + getPatientCode(r) + ' ' + escHtml(r.ten) + ' (' + idx + '/' + r.days + ')</b><div>' + escHtml(r.cd) + '</div></div>' : ''; }).join('');
-      return '<div style="background:#0f172a;border:1px solid #334155;border-radius:8px;padding:10px"><h4 style="margin:0 0 8px;color:#2dd4bf;text-align:center">' + names[i] + ' (' + fmtVN(dStr).slice(0, 5) + ')</h4>' + (items || '<small style="color:#64748b">Trống</small>') + '</div>';
+    const wkDates = getWeekDates(dStr), names = ['Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6'];
+    box.innerHTML = '<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:10px">' + wkDates.map((d, i) => {
+      const items = appData.records.map(r => { const idx = countWorkDays(r.start, d); return (idx >= 1 && idx <= r.days) ? '<div class="wk-card"><b>' + getPatientCode(r) + ' ' + escHtml(r.ten) + ' (' + idx + '/' + r.days + ')</b><div>' + escHtml(r.cd) + '</div></div>' : ''; }).join('');
+      return '<div style="background:#0f172a;border:1px solid #334155;border-radius:8px;padding:10px"><h4 style="margin:0 0 8px;color:#2dd4bf;text-align:center">' + names[i] + ' (' + fmtVN(d).slice(0, 5) + ')</h4>' + (items || '<small style="color:#64748b">Trống</small>') + '</div>';
     }).join('') + '</div>';
   }
 }
+
+
+
+
+
+
+
+
 // ==================== KHUNG 30: NHẮC TÁI KHÁM & BÁO CÁO THỐNG KÊ ====================
 function addCustomRevisit() {
   const ten = document.getElementById('rv-ten').value.trim().toUpperCase(), ngay = document.getElementById('rv-ngay').value;
@@ -1220,24 +1470,55 @@ function checkReminders() {
   else bn.style.display = 'none';
 }
 
+
+
+
+
+
+
+
+
+
 function setStatMode(m) {
   stMode = m;
   document.getElementById('st-wk').className = m === 'week' ? 'btn b-teal' : 'btn b-gray';
   document.getElementById('st-mo').className = m === 'month' ? 'btn b-teal' : 'btn b-gray';
+  document.getElementById('st-rg').className = m === 'range' ? 'btn b-teal' : 'btn b-gray';
+  const rb = document.getElementById('st-range-box');
+  const sd = document.getElementById('st-date');
+  if (rb) rb.style.display = (m === 'range') ? 'inline-flex' : 'none';
+  if (sd) sd.style.display = (m === 'range') ? 'none' : 'inline-block';
+  if (m === 'range') {
+    const base = (sd && sd.value) || document.getElementById('filter-date').value || toLocalISO(new Date());
+    const sf = document.getElementById('st-from');
+    const st = document.getElementById('st-to');
+    if (sf && !sf.value) sf.value = base;
+    if (st && !st.value) st.value = base;
+  }
   renderStats();
 }
-function renderStats() {
-  const dStr = document.getElementById('st-date').value || document.getElementById('filter-date').value;
-  let sub = [];
+
+function getStatFilteredDispatches() {
+  const base = (document.getElementById('st-date') && document.getElementById('st-date').value) || document.getElementById('filter-date').value || toLocalISO(new Date());
   if (stMode === 'week') {
-    const wk = getWeekDates(dStr);
-    document.getElementById('st-title').innerText = '📊 THỐNG KÊ TUẦN (' + fmtVN(wk[0]) + ' — ' + fmtVN(wk[4]) + ')';
-    sub = appData.dispatches.filter(d => d.date >= wk[0] && d.date <= wk[4]);
+    const wk = getWeekDates(base);
+    return { label: 'Tuần ' + fmtVN(wk[0]) + ' - ' + fmtVN(wk[4]), fileTag: wk[0] + '_den_' + wk[4], list: appData.dispatches.filter(d => d.date >= wk[0] && d.date <= wk[4]) };
+  } else if (stMode === 'month') {
+    const ym = base.slice(0, 7);
+    return { label: 'Tháng ' + ym.split('-').reverse().join('/'), fileTag: 'Thang_' + ym, list: appData.dispatches.filter(d => d.date && d.date.startsWith(ym)) };
   } else {
-    const ym = dStr.slice(0, 7);
-    document.getElementById('st-title').innerText = '📊 THỐNG KÊ THÁNG ' + ym.split('-').reverse().join('/');
-    sub = appData.dispatches.filter(d => d.date && d.date.startsWith(ym));
+    const f = (document.getElementById('st-from') && document.getElementById('st-from').value) || base;
+    const t = (document.getElementById('st-to') && document.getElementById('st-to').value) || base;
+    const from = f <= t ? f : t;
+    const to = f <= t ? t : f;
+    return { label: 'Từ ' + fmtVN(from) + ' đến ' + fmtVN(to), fileTag: from + '_den_' + to, list: appData.dispatches.filter(d => d.date >= from && d.date <= to) };
   }
+}
+
+function renderStats() {
+  const { label, list: sub } = getStatFilteredDispatches();
+  document.getElementById('st-title').innerText = '📊 THỐNG KÊ (' + label.toUpperCase() + ') — TỔNG: ' + sub.length + ' CA';
+
   const kRows = appData.ktvs.map(k => {
     const arr = sub.filter(d => d.ktv === k);
     return { n: k, ca: arr.length, tt: arr.reduce((s, d) => s + 1 + ((d.tt2 && d.tt2.trim()) ? 1 : 0), 0) };
@@ -1254,6 +1535,48 @@ function renderStats() {
   const iRows = Object.entries(icdMap).map(([n, c]) => ({ n: n, c: c })).sort((a, b) => b.c - a.c);
   document.getElementById('tb-st-icd').innerHTML = iRows.map(x => '<tr><td><b>' + escHtml(x.n) + '</b></td><td><b style="color:#38bdf8">' + x.c + ' lượt</b></td><td>' + (sub.length ? Math.round(x.c / sub.length * 100) : 0) + '%</td></tr>').join('') || '<tr><td colspan="3" style="text-align:center">Chưa có dữ liệu</td></tr>';
 }
+
+function exportICDExcel(type) {
+  const { label, fileTag, list } = getStatFilteredDispatches();
+  if (!list.length) return alert('Chưa có dữ liệu điều phối trong khoảng thời gian: ' + label);
+  const sorted = list.slice().sort((a, b) => (a.icd || 'ZZZ').localeCompare(b.icd || 'ZZZ', 'vi') || (a.date || '').localeCompare(b.date || '') || sortABC(a, b));
+  const csvEsc = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+  let csv = '\uFEFF';
+  if (type === 'patients') {
+    csv += 'STT,Mã ICD / Chẩn Đoán,Ngày Tập,Tên Bệnh Nhân,Năm Sinh,KTV Phụ Trách,Thủ Thuật 1,Máy 1,Thủ Thuật 2,Máy 2\n';
+    sorted.forEach((d, idx) => {
+      csv += [idx + 1, d.icd || 'CHƯA PHÂN LOẠI', fmtVN(d.date), d.ten, d.ns, d.ktv, d.tt1, d.may1 || 'Không máy', d.tt2 || '', d.tt2 ? (d.may2 || 'Không máy') : ''].map(csvEsc).join(',') + '\n';
+    });
+  } else {
+    csv += 'STT,Mã ICD / Chẩn Đoán,Tên Thủ Thuật,Máy Sử Dụng,Ngày Tập,Tên Bệnh Nhân,Năm Sinh,KTV Thực Hiện\n';
+    let stt = 0;
+    sorted.forEach(d => {
+      const icd = d.icd || 'CHƯA PHÂN LOẠI';
+      if (d.tt1 || d.may1) {
+        stt++;
+        csv += [stt, icd, d.tt1 || 'Thủ thuật 1', d.may1 || 'Không máy', fmtVN(d.date), d.ten, d.ns, d.ktv].map(csvEsc).join(',') + '\n';
+      }
+      if (d.tt2 && d.tt2.trim()) {
+        stt++;
+        csv += [stt, icd, d.tt2, d.may2 || 'Không máy', fmtVN(d.date), d.ten, d.ns, d.ktv].map(csvEsc).join(',') + '\n';
+      }
+    });
+  }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+  a.download = (type === 'patients' ? 'DS_BenhNhan_Theo_ICD_' : 'DS_ThuThuat_Theo_ICD_') + fileTag + '.csv';
+  a.click();
+}
+
+
+
+
+
+
+
+
+
+
 
 // ==================== KHUNG 31: DANH MỤC, XUẤT EXCEL & RENDERALL ====================
 function addCfg(key, inpId) {
@@ -1376,19 +1699,39 @@ window.onload = () => {
   const today = toLocalISO(new Date());
   document.getElementById('filter-date').value = today;
   document.getElementById('sched-date').value = today;
+
+
+
+
   document.getElementById('st-date').value = today;
+  if (document.getElementById('st-from')) document.getElementById('st-from').value = today;
+  if (document.getElementById('st-to')) document.getElementById('st-to').value = today;
+
+
+
+
   document.getElementById('hs-start').value = today;
   document.getElementById('hs-pcode').value = getNextPatientCode();
   calcRevisitPreview();
+
+
+
+
   document.getElementById('btn-cloud').innerText = 'Cloud: ' + (appData.cloud ? 'Bật' : 'Tắt');
+  updateGsButtonUI();
   if (appData.bg) document.body.style.backgroundImage = 'url(' + appData.bg + ')';
   applyCustomLogo();
   document.body.classList.toggle('dark', appData.dark);
   if (sessionStorage.getItem('ok') !== '1') document.getElementById('pin-screen').style.display = 'flex';
   renderAll();
   if (window.innerWidth < 1024) fitScreen();
-  if (appData.cloud && typeof google !== 'undefined' && google.script) cloudSync('pull', true);
+  if (appData.cloud && getGsUrl()) cloudSync('pull', true);
+  else if (appData.cloud) setStatus('⚠️ Bấm nút "🔗 Gắn Link GS" để kết nối Google Sheet');
 };
+
+
+
+
 </script>
 </body>
 </html>
